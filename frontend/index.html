@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#07111f">
+<title>VIGIL | Agricultural Intelligence</title>
+<style>
+:root {
+  --bg: #07111f;
+  --panel: #0c1a2b;
+  --text: #edf5ff;
+  --muted: #91a5bd;
+  --cyan: #55d9e9;
+  --line: rgba(142,181,211,.15);
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+  min-height: 100vh;
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 78% 40%, rgba(22,112,157,.16), transparent 38%),
+    radial-gradient(ellipse at 15% 10%, rgba(31,78,130,.12), transparent 35%);
+}
+nav {
+  height: 82px;
+  padding: 0 7%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+  position: relative;
+  z-index: 2;
+}
+.brand { display: flex; align-items: center; gap: 13px; }
+.brand-mark {
+  width: 39px; height: 39px;
+  border: 1px solid rgba(85,217,233,.55);
+  border-radius: 11px;
+  display: grid; place-items: center;
+  color: var(--cyan);
+  font-size: 21px; font-weight: 800;
+  box-shadow: 0 0 22px rgba(85,217,233,.12);
+}
+.brand-name { font-weight: 800; letter-spacing: 3px; font-size: 18px; }
+.brand-sub { color: var(--muted); font-size: 9px; letter-spacing: 2px; margin-top: 4px; }
+.nav-right { display: flex; align-items: center; gap: 26px; }
+.nav-link { color: #b4c5d8; text-decoration: none; font-size: 13px; }
+.nav-link:hover { color: var(--cyan); }
+.status {
+  display: flex; align-items: center; gap: 8px;
+  color: #9bb0c6; font-size: 11px; letter-spacing: 1px;
+}
+.status-dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: #4be0ad; box-shadow: 0 0 10px #4be0ad;
+}
+main { position: relative; z-index: 1; }
+.hero {
+  min-height: 650px;
+  padding: 76px 7% 65px;
+  display: grid;
+  grid-template-columns: 1.05fr .95fr;
+  align-items: center;
+  gap: 25px;
+  max-width: 1600px;
+  margin: auto;
+}
+.eyebrow {
+  color: var(--cyan);
+  font-size: 11px;
+  letter-spacing: 3px;
+  font-weight: 700;
+  display: flex; align-items: center; gap: 12px;
+}
+.eyebrow::before { content: ""; width: 27px; height: 1px; background: var(--cyan); }
+h1 {
+  font-size: clamp(48px, 6.2vw, 82px);
+  line-height: 1.04;
+  letter-spacing: -3px;
+  margin: 25px 0 22px;
+  font-weight: 750;
+}
+h1 span {
+  color: var(--cyan);
+  text-shadow: 0 0 35px rgba(85,217,233,.2);
+}
+.lead {
+  color: #9eb0c5;
+  max-width: 520px;
+  font-size: 16px;
+  line-height: 1.85;
+}
+.actions { display: flex; gap: 13px; margin-top: 34px; flex-wrap: wrap; }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: 14px 22px; border-radius: 7px;
+  text-decoration: none; font-size: 13px; font-weight: 700;
+  transition: .2s ease;
+}
+.btn-primary {
+  color: #06131d; background: var(--cyan);
+  box-shadow: 0 0 24px rgba(85,217,233,.16);
+}
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 0 32px rgba(85,217,233,.3); }
+.btn-secondary {
+  color: #dce8f4; border: 1px solid rgba(159,190,216,.25);
+  background: rgba(255,255,255,.025);
+}
+.btn-secondary:hover { border-color: var(--cyan); }
+.hero-note {
+  margin-top: 29px; color: #71869e; font-size: 11px;
+  letter-spacing: .5px;
+}
+.visual {
+  min-height: 430px;
+  display: grid; place-items: center;
+  position: relative;
+}
+.globe {
+  width: min(100%, 490px);
+  filter: drop-shadow(0 0 45px rgba(28,154,190,.13));
+  animation: float 7s ease-in-out infinite;
+}
+@keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+.visual-label {
+  position: absolute; bottom: 17px; right: 0;
+  color: #7994ad; font-size: 10px; letter-spacing: 2px;
+}
+.visual-label::before { content: ""; display: inline-block; width: 19px; height: 1px; background: var(--cyan); vertical-align: middle; margin-right: 9px; }
+.metrics {
+  max-width: 1320px; margin: 0 auto 75px;
+  padding: 0 7%;
+  display: grid; grid-template-columns: repeat(3,1fr);
+}
+.metric {
+  padding: 24px 27px;
+  border-top: 1px solid var(--line);
+  border-right: 1px solid var(--line);
+}
+.metric:first-child { border-left: 1px solid var(--line); }
+.metric strong { display: block; font-size: 15px; letter-spacing: .5px; }
+.metric span { display: block; color: #8197ae; font-size: 12px; margin-top: 8px; line-height: 1.6; }
+.section {
+  padding: 85px 7%;
+  background: rgba(12,26,43,.65);
+  border-top: 1px solid var(--line);
+}
+.section-inner { max-width: 1200px; margin: auto; }
+.section h2 { font-size: 31px; margin: 17px 0; letter-spacing: -.8px; }
+.section-intro { color: var(--muted); line-height: 1.8; max-width: 650px; font-size: 14px; }
+.cards { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; margin-top: 35px; }
+.card {
+  background: linear-gradient(145deg, rgba(19,42,65,.8), rgba(9,23,38,.8));
+  border: 1px solid var(--line); border-radius: 10px; padding: 25px;
+}
+.card-number { color: var(--cyan); font-size: 11px; letter-spacing: 2px; }
+.card h3 { font-size: 16px; margin: 17px 0 9px; }
+.card p { color: #8da2b8; font-size: 13px; line-height: 1.75; margin: 0; }
+footer {
+  padding: 26px 7%; display: flex; justify-content: space-between;
+  gap: 15px; color: #70859b; font-size: 11px;
+  border-top: 1px solid var(--line);
+}
+@media(max-width:850px) {
+  .hero { grid-template-columns: 1fr; padding-top: 65px; }
+  .visual { min-height: 340px; }
+  .globe { max-width: 370px; }
+}
+@media(max-width:600px) {
+  nav { padding: 0 5%; height: 70px; }
+  .nav-link { display: none; }
+  .hero { padding: 55px 6% 35px; }
+  h1 { letter-spacing: -2px; }
+  .metrics { grid-template-columns: 1fr; padding: 0 6%; margin-bottom: 45px; }
+  .metric, .metric:first-child { border-left: 1px solid var(--line); }
+  .cards { grid-template-columns: 1fr; }
+  .section { padding: 60px 6%; }
+  footer { flex-direction: column; }
+}
+</style>
+</head>
+<body>
+<nav>
+  <div class="brand">
+    <div class="brand-mark">V</div>
+    <div>
+      <div class="brand-name">VIGIL</div>
+      <div class="brand-sub">AGRICULTURAL INTELLIGENCE</div>
+    </div>
+  </div>
+  <div class="nav-right">
+    <a class="nav-link" href="#mission">Our Mission</a>
+    <a class="btn btn-primary" href="/login" style="padding:10px 18px">LOGIN →</a>
+    <a class="nav-link" href="#capabilities">Capabilities</a>
+    <div class="status"><span class="status-dot"></span> SYSTEM ONLINE</div>
+  </div>
+</nav>
+
+<main>
+<section class="hero">
+  <div>
+    <div class="eyebrow">GLOBAL AGRICULTURAL INTELLIGENCE</div>
+    <h1>Understand the<br>world. Protect<br><span>the harvest.</span></h1>
+    <p class="lead">
+      A global intelligence platform connecting geopolitical developments,
+      trade disruptions and agricultural supply chains to understand the
+      risks facing farmers.
+    </p>
+    <div class="actions">
+      <a class="btn btn-primary" href="/login">ENTER VIGIL &nbsp; →</a>
+      <a class="btn btn-secondary" href="/docs">VIEW API DOCUMENTATION</a>
+    </div>
+    <div class="hero-note">POWERED BY THE AGRICLOUD INTELLIGENCE ENGINE</div>
+  </div>
+
+  <div class="visual">
+    <svg class="globe" viewBox="0 0 500 470" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="sphere" cx="40%" cy="35%" r="70%">
+          <stop offset="0" stop-color="#174765" stop-opacity=".5"/>
+          <stop offset="1" stop-color="#07111f" stop-opacity=".08"/>
+        </radialGradient>
+        <linearGradient id="edge" x1="80" y1="60" x2="420" y2="410">
+          <stop stop-color="#55d9e9" stop-opacity=".65"/>
+          <stop offset="1" stop-color="#2878a8" stop-opacity=".15"/>
+        </linearGradient>
+      </defs>
+      <circle cx="250" cy="225" r="178" fill="url(#sphere)" stroke="url(#edge)" stroke-width="1.5"/>
+      <ellipse cx="250" cy="225" rx="82" ry="178" stroke="#4ab8d2" stroke-opacity=".24"/>
+      <ellipse cx="250" cy="225" rx="143" ry="178" stroke="#4ab8d2" stroke-opacity=".19"/>
+      <ellipse cx="250" cy="225" rx="178" ry="64" stroke="#4ab8d2" stroke-opacity=".2"/>
+      <ellipse cx="250" cy="225" rx="178" ry="119" stroke="#4ab8d2" stroke-opacity=".17"/>
+      <path d="M76 225H424M250 47V403" stroke="#4ab8d2" stroke-opacity=".13"/>
+      <g fill="#55d9e9" fill-opacity=".68">
+        <circle cx="173" cy="133" r="3"/><circle cx="205" cy="106" r="2"/>
+        <circle cx="282" cy="113" r="3"/><circle cx="324" cy="166" r="2.5"/>
+        <circle cx="358" cy="215" r="3"/><circle cx="309" cy="278" r="2"/>
+        <circle cx="253" cy="326" r="3"/><circle cx="166" cy="267" r="2.5"/>
+        <circle cx="129" cy="204" r="2"/><circle cx="222" cy="190" r="2.5"/>
+        <circle cx="278" cy="226" r="2"/><circle cx="195" cy="303" r="2"/>
+      </g>
+      <g stroke="#55d9e9" stroke-opacity=".4" stroke-width="1.2">
+        <path d="M173 133L282 113L358 215L253 326L166 267L129 204Z"/>
+        <path d="M205 106L324 166L309 278L195 303"/>
+        <path d="M129 204L278 226L358 215"/>
+      </g>
+      <g fill="#baf7ff">
+        <circle cx="173" cy="133" r="5"/><circle cx="282" cy="113" r="5"/>
+        <circle cx="358" cy="215" r="5"/><circle cx="253" cy="326" r="5"/>
+      </g>
+      <g fill="#55d9e9" fill-opacity=".13">
+        <circle cx="173" cy="133" r="12"/><circle cx="282" cy="113" r="12"/>
+        <circle cx="358" cy="215" r="12"/><circle cx="253" cy="326" r="12"/>
+      </g>
+      <circle cx="250" cy="225" r="190" stroke="#55d9e9" stroke-opacity=".08" stroke-dasharray="3 8"/>
+      <circle cx="250" cy="225" r="205" stroke="#55d9e9" stroke-opacity=".05"/>
+    </svg>
+    <div class="visual-label">CONNECTED WORLD INTELLIGENCE</div>
+  </div>
+</section>
+
+<div class="metrics">
+  <div class="metric">
+    <strong>GLOBAL MONITORING</strong>
+    <span>Track developments that may influence agricultural systems.</span>
+  </div>
+  <div class="metric">
+    <strong>IMPACT ANALYSIS</strong>
+    <span>Trace possible links between trade, supply chains and farming.</span>
+  </div>
+  <div class="metric">
+    <strong>FARMER-FOCUSED</strong>
+    <span>Turn verified evidence into practical agricultural guidance.</span>
+  </div>
+</div>
+
+<section class="section" id="mission">
+  <div class="section-inner">
+    <div class="eyebrow">THE PURPOSE</div>
+    <h2>From global events to local awareness.</h2>
+    <p class="section-intro">
+      Events across the world can influence the availability and cost of
+      agricultural inputs. VIGIL is designed to examine those connections
+      and make the resulting information useful to the agricultural sector.
+    </p>
+    <div class="cards" id="capabilities">
+      <article class="card">
+        <div class="card-number">01 / MONITOR</div>
+        <h3>Observe global developments</h3>
+        <p>Collect information from official and intergovernmental sources about events that may affect agriculture.</p>
+      </article>
+      <article class="card">
+        <div class="card-number">02 / ANALYSE</div>
+        <h3>Trace agricultural impact</h3>
+        <p>Examine possible effects on fertilizer, fuel, crop trade, shipping and essential farm inputs.</p>
+      </article>
+      <article class="card">
+        <div class="card-number">03 / INFORM</div>
+        <h3>Support informed decisions</h3>
+        <p>Present evidence carefully and help turn relevant findings into clear, practical farmer advisories.</p>
+      </article>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <span>VIGIL — GLOBAL AGRICULTURAL INTELLIGENCE</span>
+  <span>AN AGRICLOUD INTELLIGENCE PROJECT</span>
+</footer>
+</body>
+</html>
