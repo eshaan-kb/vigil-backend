@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="icon" type="image/png" sizes="64x64" href="/assets/vigil-favicon.png?v=2">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#245b3b">
+<title>VIGIL | Agricultural Intelligence</title>
+<style>
+:root {
+  --bg: #f7f6ed;
+  --panel: #fffef8;
+  --text: #193b2c;
+  --muted: #718273;
+  --green: #245b3b;
+  --green-dark: #153c2b;
+  --green-light: #e7efe3;
+  --gold: #c99b3b;
+  --red: #b84b3c;
+  --line: #e1e5d8;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+  min-height: 100vh;
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(ellipse at 85% 20%, rgba(201,155,59,.09), transparent 35%),
+    radial-gradient(ellipse at 10% 65%, rgba(55,112,69,.06), transparent 35%);
+}
+nav {
+  min-height: 78px;
+  padding: 0 7%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: rgba(255,254,248,.94);
+  border-bottom: 1px solid var(--line);
+  position: relative;
+  z-index: 2;
+}
+.brand { display:flex; align-items:center; gap:13px; }
+.brand-mark {
+  width:42px; height:42px;
+  border-radius:12px;
+  display:grid; place-items:center;
+  color:#fff;
+  background:var(--green);
+  font-size:22px; font-weight:850;
+  box-shadow:0 5px 14px rgba(36,91,59,.17);
+}
+.brand-name { font-weight:850; letter-spacing:3px; font-size:19px; color:var(--green-dark); }
+.brand-sub { color:#819080; font-size:9px; letter-spacing:2px; margin-top:4px; }
+.nav-right { display:flex; align-items:center; gap:27px; }
+.nav-link { color:#526b58; text-decoration:none; font-size:13px; font-weight:600; }
+.nav-link:hover { color:var(--gold); }
+.status {
+  display:flex; align-items:center; gap:8px;
+  color:#617465; font-size:10px; letter-spacing:1px; font-weight:700;
+}
+.status-dot {
+  width:8px; height:8px; border-radius:50%;
+  background:#4b9a60; box-shadow:0 0 0 4px #e3f0e3;
+}
+main { position:relative; z-index:1; }
+.hero {
+  min-height:620px;
+  padding:75px 7% 65px;
+  display:grid;
+  grid-template-columns:1.02fr .98fr;
+  align-items:center;
+  gap:35px;
+  max-width:1600px;
+  margin:auto;
+}
+.eyebrow {
+  color:#8a6927;
+  font-size:10px;
+  letter-spacing:2.8px;
+  font-weight:800;
+  display:flex; align-items:center; gap:12px;
+}
+.eyebrow::before { content:""; width:28px; height:2px; background:var(--gold); }
+h1 {
+  font-size:clamp(47px,6.1vw,79px);
+  line-height:1.04;
+  letter-spacing:-3.5px;
+  margin:25px 0 22px;
+  font-weight:800;
+  color:var(--green-dark);
+}
+h1 span { color:#56804c; text-shadow:none; }
+.lead {
+  color:#647567;
+  max-width:520px;
+  font-size:15px;
+  line-height:1.9;
+}
+.actions { display:flex; gap:13px; margin-top:33px; flex-wrap:wrap; }
+.btn {
+  display:inline-flex; align-items:center; justify-content:center;
+  padding:14px 22px; border-radius:7px;
+  text-decoration:none; font-size:12px; font-weight:800;
+  letter-spacing:.35px; transition:.2s ease;
+}
+.btn-primary {
+  color:#fff; background:var(--green);
+  box-shadow:0 5px 14px rgba(36,91,59,.16);
+}
+.btn-primary:hover { transform:translateY(-2px); background:#19482f; box-shadow:0 8px 20px rgba(36,91,59,.2); }
+.btn-secondary {
+  color:var(--green); border:1px solid #cbd8c9;
+  background:rgba(255,255,255,.65);
+}
+.btn-secondary:hover { border-color:var(--gold); background:#fffdf5; }
+.hero-note {
+  margin-top:27px; color:#8b9687; font-size:10px;
+  letter-spacing:1px; font-weight:700;
+}
+.visual {
+  min-height:440px;
+  display:grid; place-items:center;
+  position:relative;
+  border-radius:22px;
+  overflow:hidden;
+  background:linear-gradient(155deg,#edf2df,#f7eac8 65%,#e8eddb);
+  border:1px solid #e1e4d2;
+  box-shadow:0 20px 55px rgba(52,83,48,.09);
+}
+.visual::before {
+  content:"";
+  position:absolute;
+  width:330px; height:330px;
+  border-radius:50%;
+  background:rgba(255,255,255,.3);
+  top:-180px; right:-80px;
+}
+.globe {
+  width:100%; max-width:590px;
+  position:relative; z-index:1;
+  filter:drop-shadow(0 12px 12px rgba(55,83,44,.09));
+  animation:float 8s ease-in-out infinite;
+}
+@keyframes float {
+  0%,100% { transform:translateY(0); }
+  50% { transform:translateY(-7px); }
+}
+.visual-label {
+  position:absolute; bottom:17px; right:20px; z-index:2;
+  color:#6d7e5f; font-size:9px; letter-spacing:1.5px; font-weight:800;
+}
+.visual-label::before {
+  content:""; display:inline-block; width:19px; height:2px;
+  background:var(--gold); vertical-align:middle; margin-right:9px;
+}
+.metrics {
+  max-width:1320px; margin:0 auto 75px;
+  padding:0 7%;
+  display:grid; grid-template-columns:repeat(3,1fr);
+}
+.metric {
+  padding:24px 27px;
+  background:rgba(255,254,248,.65);
+  border:1px solid var(--line);
+  border-right:0;
+}
+.metric:first-child { border-radius:10px 0 0 10px; }
+.metric:last-child { border-right:1px solid var(--line); border-radius:0 10px 10px 0; }
+.metric strong { display:block; font-size:13px; letter-spacing:.8px; color:var(--green); }
+.metric span { display:block; color:#748276; font-size:12px; margin-top:8px; line-height:1.7; }
+.section {
+  padding:85px 7%;
+  background:#edf1e6;
+  border-top:1px solid #e1e6d9;
+}
+.section-inner { max-width:1200px; margin:auto; }
+.section h2 { font-size:clamp(26px,3vw,35px); margin:17px 0; letter-spacing:-1px; color:var(--green-dark); }
+.section-intro { color:#66776a; line-height:1.9; max-width:680px; font-size:14px; }
+.cards { display:grid; grid-template-columns:repeat(3,1fr); gap:17px; margin-top:36px; }
+.card {
+  background:#fffef9;
+  border:1px solid #e1e6d9;
+  border-radius:12px;
+  padding:27px;
+  box-shadow:0 7px 22px rgba(39,71,43,.035);
+  transition:transform .2s ease, box-shadow .2s ease;
+}
+.card:hover { transform:translateY(-4px); box-shadow:0 12px 28px rgba(39,71,43,.08); }
+.card-number { color:#a27a2d; font-size:10px; letter-spacing:2px; font-weight:800; }
+.card h3 { font-size:16px; margin:17px 0 9px; color:var(--green-dark); }
+.card p { color:#748276; font-size:13px; line-height:1.8; margin:0; }
+footer {
+  padding:27px 7%;
+  display:flex; justify-content:space-between; gap:15px;
+  color:#829080; font-size:10px; letter-spacing:.6px;
+  background:#fffef8; border-top:1px solid var(--line);
+}
+@media(max-width:850px) {
+  .hero { grid-template-columns:1fr; padding-top:60px; }
+  .visual { min-height:350px; }
+  .globe { max-width:520px; }
+}
+@media(max-width:600px) {
+  nav { padding:0 5%; min-height:70px; }
+  .nav-link { display:none; }
+  .hero { padding:48px 6% 35px; }
+  h1 { letter-spacing:-2px; }
+  .visual { min-height:280px; }
+  .metrics { grid-template-columns:1fr; padding:0 6%; margin-bottom:45px; }
+  .metric,.metric:first-child,.metric:last-child {
+    border:1px solid var(--line); border-radius:0;
+  }
+  .metric:first-child { border-radius:9px 9px 0 0; }
+  .metric:last-child { border-radius:0 0 9px 9px; }
+  .cards { grid-template-columns:1fr; }
+  .section { padding:60px 6%; }
+  footer { flex-direction:column; }
+}
+@media(prefers-reduced-motion:reduce) {
+  *,*::before,*::after { animation:none!important; transition:none!important; scroll-behavior:auto!important; }
+}
+
+/* VIGIL HERITAGE EDITORIAL DESIGN */
+:root {
+  --bg:#f3e8d2;
+  --panel:#fbf2df;
+  --text:#202c28;
+  --muted:#6e7162;
+  --green:#174b40;
+  --green-dark:#123c35;
+  --green-light:#e9dfc9;
+  --gold:#b58a45;
+  --line:#d7c5a2;
+}
+body {
+  background-color:#f3e8d2;
+  color:#26312d;
+  font-family:Georgia,"Times New Roman",serif;
+  background-image:
+    radial-gradient(ellipse at 50% 20%,rgba(255,255,255,.55),transparent 65%),
+    repeating-linear-gradient(0deg,rgba(120,91,48,.018) 0px,rgba(120,91,48,.018) 1px,transparent 1px,transparent 5px);
+}
+body::before {
+  background:
+    radial-gradient(ellipse at 80% 20%,rgba(190,151,83,.10),transparent 38%),
+    radial-gradient(ellipse at 12% 55%,rgba(91,111,69,.08),transparent 42%);
+}
+body::after {
+  content:"";
+  position:fixed;
+  inset:0;
+  z-index:0;
+  pointer-events:none;
+  opacity:.25;
+  background-image:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNTAiIGhlaWdodD0iMjEwIiB2aWV3Qm94PSIwIDAgMTUwIDIxMCI+CjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzk4Nzk0ZSIgc3Ryb2tlLXdpZHRoPSIxLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgb3BhY2l0eT0iLjcyIj4KPHBhdGggZD0iTTggOEgxNDJWMjAySDhaIE0xNCAxNEgxMzZWMTk2SDE0WiIvPgo8cGF0aCBkPSJNMjAgMzVRNDIgMTUgNjQgMzVUMTA4IDM1VDEzNiAzNSIvPgo8cGF0aCBkPSJNMjAgMTc1UTQyIDE1NSA2NCAxNzVUMTA4IDE3NVQxMzYgMTc1Ii8+CjxwYXRoIGQ9Ik0yNSA2NUwyNSAxMTIgTTI1IDc1UTcgNjIgMTcgNTJRMzEgNTQgMjUgNzUgTTI1IDg3UTQ0IDY3IDQ3IDgyUTQwIDk1IDI1IDg3Ii8+CjxwYXRoIGQ9Ik0yNSAxMTJRMzggMTAxIDQ4IDExMiBNMjUgMTEyTDI1IDEyNCIvPgo8cGF0aCBkPSJNNTUgMTMyUTc1IDExOSA5NSAxMzJMMTEzIDEzMiBNNjAgMTMyTDUzIDE0NSBNOTUgMTMyTDEwNSAxNDUiLz4KPHBhdGggZD0iTTY1IDExOFE3MCAxMDggODEgMTExUTkxIDExNSA5MSAxMjYgTTczIDExMUw3MiA5OSBNNzIgOTlMODIgOTEiLz4KPHBhdGggZD0iTTgyIDkxTDk0IDk4IE05NCA5OEwxMDQgOTYiLz4KPHBhdGggZD0iTTEwNCA5NlExMTUgODggMTI0IDk3TDEzMiAxMDUgTTExMSA5NkwxMTEgMTExIE0xMjggMTAyTDEyOCAxMTUiLz4KPHBhdGggZD0iTTEwNCAxMTFRMTE5IDExOCAxMzIgMTExIE0xMTEgMTExTDEwNiAxMjQgTTEyOCAxMTVMMTM0IDEyNSIvPgo8cGF0aCBkPSJNNTIgMTQ3UTc4IDEzNyAxMDUgMTQ3IE00NSAxNTNRNzcgMTQ0IDExMyAxNTMiLz4KPHBhdGggZD0iTTQ1IDE2MEwxMTIgMTYwIE01NSAxNjZMMTAyIDE2NiIvPgo8cGF0aCBkPSJNMjAgMjVMMjUgMTlMMzAgMjVMMjUgMzFaIE0xMjUgMjVMMTMwIDE5TDEzNSAyNUwxMzAgMzFaIi8+CjxwYXRoIGQ9Ik0yMCAxODVMMjUgMTc5TDMwIDE4NUwyNSAxOTFaIE0xMjUgMTg1TDEzMCAxNzlMMTM1IDE4NUwxMzAgMTkxWiIvPgo8L2c+PC9zdmc+"),url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNTAiIGhlaWdodD0iMjEwIiB2aWV3Qm94PSIwIDAgMTUwIDIxMCI+CjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzk4Nzk0ZSIgc3Ryb2tlLXdpZHRoPSIxLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgb3BhY2l0eT0iLjcyIj4KPHBhdGggZD0iTTggOEgxNDJWMjAySDhaIE0xNCAxNEgxMzZWMTk2SDE0WiIvPgo8cGF0aCBkPSJNMjAgMzVRNDIgMTUgNjQgMzVUMTA4IDM1VDEzNiAzNSIvPgo8cGF0aCBkPSJNMjAgMTc1UTQyIDE1NSA2NCAxNzVUMTA4IDE3NVQxMzYgMTc1Ii8+CjxwYXRoIGQ9Ik0yNSA2NUwyNSAxMTIgTTI1IDc1UTcgNjIgMTcgNTJRMzEgNTQgMjUgNzUgTTI1IDg3UTQ0IDY3IDQ3IDgyUTQwIDk1IDI1IDg3Ii8+CjxwYXRoIGQ9Ik0yNSAxMTJRMzggMTAxIDQ4IDExMiBNMjUgMTEyTDI1IDEyNCIvPgo8cGF0aCBkPSJNNTUgMTMyUTc1IDExOSA5NSAxMzJMMTEzIDEzMiBNNjAgMTMyTDUzIDE0NSBNOTUgMTMyTDEwNSAxNDUiLz4KPHBhdGggZD0iTTY1IDExOFE3MCAxMDggODEgMTExUTkxIDExNSA5MSAxMjYgTTczIDExMUw3MiA5OSBNNzIgOTlMODIgOTEiLz4KPHBhdGggZD0iTTgyIDkxTDk0IDk4IE05NCA5OEwxMDQgOTYiLz4KPHBhdGggZD0iTTEwNCA5NlExMTUgODggMTI0IDk3TDEzMiAxMDUgTTExMSA5NkwxMTEgMTExIE0xMjggMTAyTDEyOCAxMTUiLz4KPHBhdGggZD0iTTEwNCAxMTFRMTE5IDExOCAxMzIgMTExIE0xMTEgMTExTDEwNiAxMjQgTTEyOCAxMTVMMTM0IDEyNSIvPgo8cGF0aCBkPSJNNTIgMTQ3UTc4IDEzNyAxMDUgMTQ3IE00NSAxNTNRNzcgMTQ0IDExMyAxNTMiLz4KPHBhdGggZD0iTTQ1IDE2MEwxMTIgMTYwIE01NSAxNjZMMTAyIDE2NiIvPgo8cGF0aCBkPSJNMjAgMjVMMjUgMTlMMzAgMjVMMjUgMzFaIE0xMjUgMjVMMTMwIDE5TDEzNSAyNUwxMzAgMzFaIi8+CjxwYXRoIGQ9Ik0yMCAxODVMMjUgMTc5TDMwIDE4NUwyNSAxOTFaIE0xMjUgMTg1TDEzMCAxNzlMMTM1IDE4NUwxMzAgMTkxWiIvPgo8L2c+PC9zdmc+");
+  background-repeat:repeat-y,repeat-y;
+  background-position:left 8px,right 8px;
+  background-size:112px 210px;
+}
+nav {
+  background:rgba(247,237,217,.88);
+  border-bottom:1px solid rgba(151,119,70,.32);
+  min-height:88px;
+}
+.brand-mark {
+  border:2px solid var(--green);
+  border-radius:5px;
+  color:var(--green);
+  background:transparent;
+  box-shadow:none;
+}
+.brand-name {font-family:Georgia,serif;font-size:22px;letter-spacing:4px;}
+.brand-sub {color:#756d5c;}
+.nav-link {color:#263d35;font-family:Georgia,serif;font-size:14px;}
+.status {color:#34594b;}
+.hero {
+  min-height:590px;
+  padding:48px 7% 28px;
+  grid-template-columns:.94fr 1.06fr;
+  gap:8px;
+}
+.eyebrow {color:#245b4c;letter-spacing:2.5px;}
+.eyebrow::before {background:var(--green);}
+h1 {
+  font-family:Georgia,"Times New Roman",serif;
+  font-weight:600;
+  color:#202b29;
+  font-size:clamp(49px,5.5vw,76px);
+  letter-spacing:-2.7px;
+  line-height:.99;
+}
+h1 span {color:#27634e;font-style:italic;}
+.lead {
+  color:#4f5b50;
+  font-family:Georgia,serif;
+  font-size:15px;
+  line-height:1.65;
+}
+.btn {
+  border-radius:28px;
+  padding:14px 25px;
+  letter-spacing:.8px;
+}
+.btn-primary {
+  background:#174b40;
+  box-shadow:none;
+}
+.btn-primary:hover {background:#103b33;}
+.btn-secondary {
+  color:#214c40;
+  border:1.5px solid #315b4d;
+  background:rgba(255,250,238,.55);
+}
+.hero-note {color:#786d59;letter-spacing:1.2px;}
+.visual {
+  min-height:510px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  position:relative;
+  overflow:visible;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  box-shadow:none;
+}
+.visual::before {display:none;}
+.hero-art {
+  display:block;
+  width:100%;
+  height:510px;
+  max-width:680px;
+  object-fit:contain;
+  object-position:center;
+  mix-blend-mode:multiply;
+  filter:saturate(.91);
+  animation:none;
+}
+.visual-label {
+  bottom:4px;
+  right:12px;
+  color:#5d6b54;
+  font-size:8px;
+  letter-spacing:1.2px;
+}
+.metrics {
+  width:100%;
+  max-width:none;
+  margin:0;
+  padding:22px 7%;
+  background:#123c3b;
+  border-top:5px double #b5965f;
+  border-bottom:5px double #b5965f;
+  gap:0;
+}
+.metric,.metric:first-child,.metric:last-child {
+  background:transparent;
+  border:0;
+  border-right:1px solid rgba(239,226,194,.3);
+  border-radius:0;
+  padding:20px 28px;
+}
+.metric:last-child {border-right:0;}
+.metric strong {color:#f4e9d1;font-family:Georgia,serif;letter-spacing:1px;}
+.metric span {color:#e0dfca;font-family:Georgia,serif;}
+.section {
+  background:rgba(247,237,217,.78);
+  border-top:1px solid #d6c29c;
+}
+.section h2 {
+  color:#202b29;
+  font-family:Georgia,"Times New Roman",serif;
+  font-weight:600;
+}
+.section-intro {color:#596355;font-family:Georgia,serif;}
+.card {
+  background:rgba(255,250,238,.76);
+  border:1px solid #d9c9a9;
+  border-radius:3px;
+  box-shadow:none;
+}
+.card h3 {font-family:Georgia,serif;color:#214a3d;}
+.card p {color:#626b5d;font-family:Georgia,serif;}
+.card-number {color:#98733c;}
+footer {
+  background:#173e38;
+  color:#e8ddc5;
+  border-top:4px double #ad8a51;
+}
+@media(max-width:850px) {
+  body::after {opacity:.12;background-size:65px 150px;}
+  .hero {grid-template-columns:1fr;padding-top:45px;}
+  .visual {min-height:330px;}
+  .hero-art {height:350px;}
+}
+@media(max-width:600px) {
+  .hero-art {height:280px;}
+  .metrics {padding:12px 6%;}
+  .metric,.metric:first-child,.metric:last-child {
+    border-right:0;
+    border-bottom:1px solid rgba(239,226,194,.3);
+  }
+  .metric:last-child {border-bottom:0;}
+  h1 {font-size:clamp(45px,12vw,60px);}
+}
+\n
+/* VIGIL DASHBOARD-STYLE POINTILLIST TRADE GLOBE */
+.visual {
+  position:relative;
+  display:block;
+  isolation:isolate;
+  min-width:0;
+  min-height:440px;
+  height:440px;
+  overflow:hidden;
+  border-radius:22px;
+}
+#vigil-trade-globe {
+  position:absolute;
+  inset:0;
+  display:block;
+  width:100%;
+  height:100%;
+  min-width:0;
+  cursor:grab;
+  touch-action:pan-y;
+}
+#vigil-trade-globe:active { cursor:grabbing; }
+#vigil-route-info {
+  position:absolute;
+  z-index:3;
+  left:15px;
+  top:15px;
+  width:min(225px,calc(100% - 30px));
+  padding:12px 14px;
+  border:1px solid rgba(201,155,59,.42);
+  border-radius:9px;
+  background:rgba(255,254,248,.94);
+  box-shadow:0 7px 24px rgba(25,59,44,.12);
+  pointer-events:none;
+  backdrop-filter:blur(8px);
+}
+#vigil-route-info .route-kicker {
+  color:#98733c;
+  font-size:9px;
+  font-weight:800;
+  letter-spacing:1.4px;
+  margin-bottom:7px;
+}
+#vigil-route-info .route-title {
+  color:#193b2c;
+  font-size:13px;
+  font-weight:800;
+  line-height:1.4;
+}
+#vigil-route-info .route-detail {
+  color:#718273;
+  font-size:10px;
+  line-height:1.55;
+  margin-top:5px;
+}
+#vigil-route-info .route-hint {
+  color:#98733c;
+  font-size:8px;
+  font-weight:700;
+  letter-spacing:.7px;
+  margin-top:8px;
+}
+.visual-label {
+  position:absolute;
+  z-index:4;
+  left:16px;
+  right:16px;
+  bottom:13px;
+  pointer-events:none;
+}
+@media(max-width:850px) {
+  .visual {height:360px;min-height:360px;}
+}
+@media(max-width:600px) {
+  .visual {height:330px;min-height:330px;}
+  #vigil-route-info {left:10px;top:10px;width:min(205px,calc(100% - 20px));}
+}
+</style>
+<link rel="stylesheet" href="/assets/vigil-theme.css">
+</head>
+<body>
+<nav>
+  <div class="brand">
+    <img class="brand-mark" src="/assets/vigil-favicon.png" alt="VIGIL logo" style="object-fit:contain;background:transparent;border:0;box-shadow:none;border-radius:0">
+    <div>
+      <div class="brand-name">VIGIL</div>
+      <div class="brand-sub">AGRICULTURAL INTELLIGENCE</div>
+    </div>
+  </div>
+  <div class="nav-right">
+    <a class="nav-link" href="#mission">Our Mission</a>
+    <a class="btn btn-primary" href="/login" style="padding:10px 18px">LOGIN →</a>
+    <a class="nav-link" href="#capabilities">Capabilities</a>
+    <div class="status"><span class="status-dot"></span> SYSTEM ONLINE</div>
+  </div>
+</nav>
+
+<main>
+<section class="hero">
+  <div>
+    <div class="eyebrow">GLOBAL AGRICULTURAL INTELLIGENCE</div>
+    <h1>Understand the<br>world. Protect<br><span>the harvest.</span></h1>
+    <p class="lead">
+      A global intelligence platform connecting geopolitical developments,
+      trade disruptions and agricultural supply chains to understand the
+      risks facing farmers.
+    </p>
+    <div class="actions">
+      <a class="btn btn-primary" href="/login">ENTER VIGIL &nbsp; →</a>
+      <a class="btn btn-secondary" href="/docs">VIEW API DOCUMENTATION</a>
+    </div>
+    <div class="hero-note">POWERED BY THE AGRICLOUD INTELLIGENCE ENGINE</div>
+  </div>
+
+  <div class="visual" aria-label="Interactive globe showing major maritime trade routes">
+    <canvas id="vigil-trade-globe" aria-label="Interactive pointillist globe with major maritime trade routes"></canvas>
+    <div id="vigil-route-info" aria-live="polite">
+      <div class="route-kicker">GLOBAL MARITIME NETWORK</div>
+      <div class="route-title">Explore the world's sea routes</div>
+      <div class="route-detail">Hover over a dotted route or tap it to see the countries connected and the major shipping corridor.</div>
+      <div class="route-hint">INTERACTIVE TRADE MAP</div>
+    </div>
+    <div class="visual-label">MAJOR GLOBAL SEA TRADE ROUTES</div>
+  </div>
+
+</section>
+
+<div class="metrics">
+  <div class="metric">
+    <strong>GLOBAL MONITORING</strong>
+    <span>Track developments that may influence agricultural systems.</span>
+  </div>
+  <div class="metric">
+    <strong>IMPACT ANALYSIS</strong>
+    <span>Trace possible links between trade, supply chains and farming.</span>
+  </div>
+  <div class="metric">
+    <strong>FARMER-FOCUSED</strong>
+    <span>Turn verified evidence into practical agricultural guidance.</span>
+  </div>
+</div>
+
+<section class="section" id="mission">
+  <div class="section-inner">
+    <div class="eyebrow">THE PURPOSE</div>
+    <h2>From global events to local awareness.</h2>
+    <p class="section-intro">
+      Events across the world can influence the availability and cost of
+      agricultural inputs. VIGIL is designed to examine those connections
+      and make the resulting information useful to the agricultural sector.
+    </p>
+    <div class="cards" id="capabilities">
+      <article class="card">
+        <div class="card-number">01 / MONITOR</div>
+        <h3>Observe global developments</h3>
+        <p>Collect information from official and intergovernmental sources about events that may affect agriculture.</p>
+      </article>
+      <article class="card">
+        <div class="card-number">02 / ANALYSE</div>
+        <h3>Trace agricultural impact</h3>
+        <p>Examine possible effects on fertilizer, fuel, crop trade, shipping and essential farm inputs.</p>
+      </article>
+      <article class="card">
+        <div class="card-number">03 / INFORM</div>
+        <h3>Support informed decisions</h3>
+        <p>Present evidence carefully and help turn relevant findings into clear, practical farmer advisories.</p>
+      </article>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <span>VIGIL — GLOBAL AGRICULTURAL INTELLIGENCE</span>
+  <span>AN AGRICLOUD INTELLIGENCE PROJECT</span>
+</footer>
+
+<script>
+/* VIGIL SESSION-AWARE LOGO */
+(() => {
+  const destination =
+    sessionStorage.getItem("vigil_demo_access") === "granted"
+      ? "/dashboard"
+      : "/";
+
+  const logo =
+    document.querySelector(".brand-lockup") ||
+    document.querySelector(".brand");
+
+  if (!logo) return;
+
+  if (logo.tagName.toLowerCase() === "a") {
+    logo.href = destination;
+    logo.setAttribute("aria-label", "VIGIL home");
+    return;
+  }
+
+  const link = document.createElement("a");
+  link.className = logo.className;
+  link.style.cssText = logo.style.cssText;
+  link.style.textDecoration = "none";
+  link.style.color = "inherit";
+  link.href = destination;
+  link.setAttribute("aria-label", "VIGIL home");
+
+  while (logo.firstChild) {
+    link.appendChild(logo.firstChild);
+  }
+
+  logo.replaceWith(link);
+})();
+</script>
+
+
+<script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3"></script>
+<script>
+/* VIGIL POINTILLIST MARITIME TRADE GLOBE — adapted from dashboard renderer */
+(() => {
+  const canvas = document.getElementById("vigil-trade-globe");
+  const info = document.getElementById("vigil-route-info");
+  if (!canvas || !info) return;
+
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+
+  const routes = [
+    {
+      start:[31.23,121.47], end:[51.92,4.48],
+      from:"Shanghai, China", to:"Rotterdam, Netherlands",
+      corridor:"South China Sea · Strait of Malacca · Indian Ocean · Suez Canal",
+      cargo:"Electronics · Machinery · Consumer goods"
+    },
+    {
+      start:[1.29,103.85], end:[51.92,4.48],
+      from:"Singapore", to:"Rotterdam, Netherlands",
+      corridor:"Strait of Malacca · Indian Ocean · Suez Canal",
+      cargo:"Containerised goods · Refined products"
+    },
+    {
+      start:[19.08,72.88], end:[25.20,55.27],
+      from:"Mumbai, India", to:"Dubai, UAE",
+      corridor:"Arabian Sea · Gulf of Oman · Persian Gulf",
+      cargo:"Food products · Petroleum · Industrial goods"
+    },
+    {
+      start:[31.23,121.47], end:[33.74,-118.27],
+      from:"Shanghai, China", to:"Los Angeles, USA",
+      corridor:"East China Sea · North Pacific Ocean",
+      cargo:"Electronics · Machinery · Consumer goods"
+    },
+    {
+      start:[35.10,129.04], end:[33.74,-118.27],
+      from:"Busan, South Korea", to:"Los Angeles, USA",
+      corridor:"North Pacific Ocean",
+      cargo:"Vehicles · Electronics · Manufactured goods"
+    },
+    {
+      start:[1.29,103.85], end:[-33.87,151.21],
+      from:"Singapore", to:"Sydney, Australia",
+      corridor:"Singapore Strait · Java Sea · Coral Sea",
+      cargo:"Machinery · Fuel · Consumer goods"
+    },
+    {
+      start:[19.08,72.88], end:[1.29,103.85],
+      from:"Mumbai, India", to:"Singapore",
+      corridor:"Arabian Sea · Indian Ocean · Strait of Malacca",
+      cargo:"Petroleum · Chemicals · Agricultural products"
+    }
+  ];
+
+  let landDots = [];
+  let rotation = {lon:-18, lat:12};
+  let zoom = 1;
+  let dragging = false;
+  let pointerStart = null;
+  let lastPointer = null;
+  let hoveredRoute = -1;
+  let selectedRoute = -1;
+
+  function showDefault() {
+    info.innerHTML = `
+      <div class="route-kicker">GLOBAL MARITIME NETWORK</div>
+      <div class="route-title">Explore the world's sea routes</div>
+      <div class="route-detail">Hover over a dotted route or tap it to inspect the countries, shipping corridor and typical cargo.</div>
+      <div class="route-hint">REPRESENTATIVE ROUTES · NOT LIVE VESSEL TRACKING</div>
+    `;
+  }
+
+  function showRoute(route) {
+    info.innerHTML = `
+      <div class="route-kicker">MARITIME TRADE CONNECTION</div>
+      <div class="route-title">${route.from} → ${route.to}</div>
+      <div class="route-detail"><strong>Shipping corridor</strong><br>${route.corridor}</div>
+      <div class="route-detail"><strong>Typical cargo</strong><br>${route.cargo}</div>
+      <div class="route-hint">REPRESENTATIVE ROUTE · NOT LIVE VESSEL TRACKING</div>
+    `;
+  }
+
+  function toRad(degrees) {
+    return degrees * Math.PI / 180;
+  }
+
+  // Same geographic projection as the VIGIL dashboard globe.
+  function project(lat, lon, cx, cy, radius) {
+    const p = toRad(lat);
+    const l = toRad(lon + rotation.lon);
+    const center = toRad(rotation.lat);
+    const x = Math.cos(p) * Math.sin(l);
+    const y = Math.sin(p) * Math.cos(center) -
+      Math.cos(p) * Math.cos(l) * Math.sin(center);
+    const z = Math.sin(p) * Math.sin(center) +
+      Math.cos(p) * Math.cos(l) * Math.cos(center);
+    return {x:cx+x*radius, y:cy-y*radius, z};
+  }
+
+  function vectorFromLatLon(lat, lon) {
+    const p = toRad(lat), l = toRad(lon);
+    return [
+      Math.cos(p)*Math.cos(l),
+      Math.cos(p)*Math.sin(l),
+      Math.sin(p)
+    ];
+  }
+
+  function greatCirclePoints(start, end, count=100) {
+    const a = vectorFromLatLon(start[0], start[1]);
+    const b = vectorFromLatLon(end[0], end[1]);
+    const dot = Math.max(-1, Math.min(1,
+      a[0]*b[0] + a[1]*b[1] + a[2]*b[2]
+    ));
+    const omega = Math.acos(dot);
+    const sinOmega = Math.sin(omega);
+    const points = [];
+
+    for (let i=0; i<=count; i++) {
+      const t = i/count;
+      let v;
+      if (Math.abs(sinOmega) < 1e-7) {
+        v = a.map((value, index) => value*(1-t)+b[index]*t);
+      } else {
+        const wa = Math.sin((1-t)*omega)/sinOmega;
+        const wb = Math.sin(t*omega)/sinOmega;
+        v = a.map((value, index) => value*wa+b[index]*wb);
+      }
+      const length = Math.hypot(...v) || 1;
+      v = v.map(value => value/length);
+      const lat = Math.asin(v[2])*180/Math.PI;
+      const lon = Math.atan2(v[1],v[0])*180/Math.PI;
+      points.push({lat,lon});
+    }
+    return points;
+  }
+
+  routes.forEach(route => {
+    route.points = greatCirclePoints(route.start, route.end);
+  });
+
+  function resizeCanvas() {
+    const rect = canvas.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.max(1, Math.floor(rect.width*dpr));
+    canvas.height = Math.max(1, Math.floor(rect.height*dpr));
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+  }
+
+  function drawRoute(route, index, cx, cy, radius) {
+    const active = index === hoveredRoute || index === selectedRoute;
+    const points = route.points;
+    ctx.save();
+    ctx.fillStyle = active ? "#ffe0a0" : "rgba(224,183,99,.92)";
+    ctx.shadowColor = active ? "#f4c66f" : "rgba(209,163,68,.65)";
+    ctx.shadowBlur = active ? 9 : 3;
+
+    // Render the route as individual gold dots, clipped to the visible hemisphere.
+    for (let i=0; i<points.length; i+=2) {
+      const p = project(points[i].lat, points[i].lon, cx, cy, radius);
+      if (p.z <= 0.015) continue;
+      ctx.beginPath();
+      ctx.arc(p.x,p.y,active?1.9:1.25,0,Math.PI*2);
+      ctx.fill();
+    }
+
+    for (const endpoint of [route.start, route.end]) {
+      const p = project(endpoint[0],endpoint[1],cx,cy,radius);
+      if (p.z > 0.015) {
+        ctx.beginPath();
+        ctx.arc(p.x,p.y,active?3.4:2.5,0,Math.PI*2);
+        ctx.fillStyle = "#fff0c8";
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+
+  function drawGlobe() {
+    const w = canvas.clientWidth;
+    const h = canvas.clientHeight;
+    if (!w || !h) return;
+
+    ctx.clearRect(0,0,w,h);
+    const cx = w/2, cy = h/2;
+    const radius = Math.min(w*.39,h*.43)*zoom;
+
+    const sphere = ctx.createRadialGradient(
+      cx-radius*.3,cy-radius*.35,radius*.04,cx,cy,radius
+    );
+    sphere.addColorStop(0,"#153c55");
+    sphere.addColorStop(.72,"#0b2438");
+    sphere.addColorStop(1,"#071522");
+
+    ctx.beginPath();
+    ctx.arc(cx,cy,radius,0,Math.PI*2);
+    ctx.fillStyle = sphere;
+    ctx.fill();
+    ctx.strokeStyle = "rgba(85,217,233,.42)";
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+
+    // Latitude and longitude grid, matching the dashboard.
+    ctx.strokeStyle = "rgba(91,177,205,.16)";
+    ctx.lineWidth = .65;
+
+    for (let lat=-60; lat<=60; lat+=30) {
+      ctx.beginPath();
+      let started = false;
+      for (let lon=-180; lon<=180; lon+=3) {
+        const p = project(lat,lon,cx,cy,radius);
+        if (p.z < 0) { started=false; continue; }
+        if (!started) { ctx.moveTo(p.x,p.y); started=true; }
+        else ctx.lineTo(p.x,p.y);
+      }
+      ctx.stroke();
+    }
+
+    for (let lon=-150; lon<180; lon+=30) {
+      ctx.beginPath();
+      let started = false;
+      for (let lat=-90; lat<=90; lat+=2) {
+        const p = project(lat,lon,cx,cy,radius);
+        if (p.z >= 0) {
+          if (!started) { ctx.moveTo(p.x,p.y); started=true; }
+          else ctx.lineTo(p.x,p.y);
+        } else {
+          started=false;
+        }
+      }
+      ctx.stroke();
+    }
+
+    // Same pointillist land dots and colours as the dashboard.
+    for (const dot of landDots) {
+      const p = project(dot.lat,dot.lon,cx,cy,radius);
+      if (p.z <= 0.015) continue;
+      ctx.beginPath();
+      ctx.arc(p.x,p.y,.85,0,Math.PI*2);
+      ctx.fillStyle = `rgba(157,177,190,${.30+Math.max(0,p.z)*.24})`;
+      ctx.fill();
+    }
+
+    routes.forEach((route,index) => drawRoute(route,index,cx,cy,radius));
+
+    // Subtle outer ring, matching the dashboard.
+    ctx.beginPath();
+    ctx.arc(cx,cy,radius+7,0,Math.PI*2);
+    ctx.strokeStyle = "rgba(85,217,233,.09)";
+    ctx.setLineDash([2,7]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    requestAnimationFrame(drawGlobe);
+  }
+
+  function findRouteAt(x,y) {
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    const cx = w/2, cy = h/2;
+    const radius = Math.min(w*.39,h*.43)*zoom;
+    let best = -1, bestDistance = 11;
+
+    routes.forEach((route,index) => {
+      for (let i=0; i<route.points.length; i+=2) {
+        const point = route.points[i];
+        const p = project(point.lat,point.lon,cx,cy,radius);
+        if (p.z <= 0.015) continue;
+        const distance = Math.hypot(p.x-x,p.y-y);
+        if (distance < bestDistance) {
+          bestDistance = distance;
+          best = index;
+        }
+      }
+    });
+    return best;
+  }
+
+  canvas.addEventListener("pointerdown", event => {
+    dragging = true;
+    pointerStart = {x:event.clientX,y:event.clientY};
+    lastPointer = {x:event.clientX,y:event.clientY};
+    canvas.setPointerCapture(event.pointerId);
+  });
+
+  canvas.addEventListener("pointermove", event => {
+    const rect = canvas.getBoundingClientRect();
+    const x = event.clientX-rect.left;
+    const y = event.clientY-rect.top;
+
+    if (dragging && lastPointer) {
+      const dx = event.clientX-lastPointer.x;
+      const dy = event.clientY-lastPointer.y;
+      rotation.lon += dx*.35;
+      rotation.lat = Math.max(-80,Math.min(80,rotation.lat+dy*.28));
+      lastPointer = {x:event.clientX,y:event.clientY};
+      return;
+    }
+
+    hoveredRoute = findRouteAt(x,y);
+    canvas.style.cursor = hoveredRoute >= 0 ? "pointer" : "grab";
+    if (hoveredRoute >= 0) showRoute(routes[hoveredRoute]);
+    else if (selectedRoute < 0) showDefault();
+  });
+
+  function finishPointer(event) {
+    if (!dragging) return;
+    const rect = canvas.getBoundingClientRect();
+    const moved = pointerStart
+      ? Math.hypot(event.clientX-pointerStart.x,event.clientY-pointerStart.y)
+      : 999;
+
+    dragging = false;
+    lastPointer = null;
+
+    if (moved < 7) {
+      const hit = findRouteAt(event.clientX-rect.left,event.clientY-rect.top);
+      if (hit >= 0) {
+        selectedRoute = hit;
+        hoveredRoute = hit;
+        showRoute(routes[hit]);
+      }
+    }
+    pointerStart = null;
+  }
+
+  canvas.addEventListener("pointerup",finishPointer);
+  canvas.addEventListener("pointercancel",() => {
+    dragging=false;
+    lastPointer=null;
+    pointerStart=null;
+  });
+
+  canvas.addEventListener("pointerleave",() => {
+    if (!dragging) {
+      hoveredRoute=-1;
+      if (selectedRoute < 0) showDefault();
+    }
+  });
+
+  canvas.addEventListener("wheel",event => {
+    event.preventDefault();
+    zoom = Math.max(.72,Math.min(1.8,zoom+(event.deltaY<0?.08:-.08)));
+  },{passive:false});
+
+  // Load the same world-atlas land geometry used by the dashboard.
+  async function loadLandDots() {
+    try {
+      const response = await fetch(
+        "https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json"
+      );
+      if (!response.ok) throw Error("Map data unavailable");
+      const topology = await response.json();
+      if (!window.topojson) throw Error("Map geometry library unavailable");
+
+      const features = topojson.feature(
+        topology,topology.objects.countries
+      ).features;
+
+      function pointInRing(lon,lat,ring) {
+        let inside=false;
+        for (let i=0,j=ring.length-1; i<ring.length; j=i++) {
+          const xi=ring[i][0], yi=ring[i][1];
+          const xj=ring[j][0], yj=ring[j][1];
+          const crosses=((yi>lat)!==(yj>lat)) &&
+            (lon<(xj-xi)*(lat-yi)/(yj-yi+1e-12)+xi);
+          if (crosses) inside=!inside;
+        }
+        return inside;
+      }
+
+      function pointInLand(lon,lat) {
+        for (const feature of features) {
+          const geometry=feature.geometry;
+          if (!geometry) continue;
+          const polygons = geometry.type==="Polygon"
+            ? [geometry.coordinates]
+            : geometry.type==="MultiPolygon"
+              ? geometry.coordinates : [];
+
+          for (const polygon of polygons) {
+            if (!polygon.length || !pointInRing(lon,lat,polygon[0])) continue;
+            let inHole=false;
+            for (let h=1; h<polygon.length; h++) {
+              if (pointInRing(lon,lat,polygon[h])) {
+                inHole=true;
+                break;
+              }
+            }
+            if (!inHole) return true;
+          }
+        }
+        return false;
+      }
+
+      const dots=[];
+      for (let lat=-58; lat<=82; lat+=2.7) {
+        for (let lon=-180; lon<180; lon+=2.7) {
+          if (pointInLand(lon,lat)) dots.push({lat,lon});
+        }
+      }
+      landDots=dots;
+    } catch (error) {
+      console.warn("VIGIL landing globe: land data unavailable.",error);
+    }
+  }
+
+  showDefault();
+  resizeCanvas();
+  if ("ResizeObserver" in window) {
+    new ResizeObserver(resizeCanvas).observe(canvas.parentElement);
+  } else {
+    window.addEventListener("resize",resizeCanvas);
+  }
+
+  requestAnimationFrame(drawGlobe);
+  loadLandDots();
+})();
+</script>
+
+</body>
+</html>

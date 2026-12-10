@@ -3,6 +3,7 @@ from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from fastapi.responses import FileResponse
 
@@ -10,9 +11,13 @@ from backend.api.routes import router as intelligence_router
 from backend.api.comtrade_routes import router as comtrade_router
 from backend.api.event_routes import router as event_router
 from backend.api.impact_routes import router as impact_router
+from backend.api.indicator_routes import router as indicator_router
+from backend.api.alert_routes import router as alert_router
 
 app = FastAPI(
-    title="AGRICLOUD Intelligence API",
+    docs_url=None,
+    redoc_url=None,
+    title="VIGIL Intelligence API",
     description="Live Agricultural Intelligence and Alert System",
     version="0.3.0",
 )
@@ -21,8 +26,18 @@ app.include_router(intelligence_router)
 app.include_router(comtrade_router)
 app.include_router(event_router)
 app.include_router(impact_router)
+app.include_router(indicator_router)
+app.include_router(alert_router)
 
 FRONTEND = Path(__file__).resolve().parent.parent / "frontend"
+
+app.mount("/assets", StaticFiles(directory=FRONTEND / "assets"), name="assets")
+
+
+@app.get("/docs", include_in_schema=False)
+async def custom_docs():
+    return FileResponse(FRONTEND / "docs.html")
+
 
 
 class DemoLogin(BaseModel):
@@ -40,9 +55,19 @@ async def root():
     return FileResponse(LANDING_PAGE)
 
 
+@app.get("/docs", include_in_schema=False)
+async def api_docs_page():
+    return FileResponse(FRONTEND / "docs.html")
+
+
 @app.get("/login", include_in_schema=False)
 async def login_page():
     return FileResponse(FRONTEND / "login.html")
+
+
+@app.get("/markets", include_in_schema=False)
+async def markets_page():
+    return FileResponse(FRONTEND / "markets.html")
 
 
 @app.get("/dashboard", include_in_schema=False)

@@ -1,30 +1,37 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<link rel="icon" type="image/png" sizes="64x64" href="/assets/vigil-favicon.png?v=2">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#07111f">
+<meta name="theme-color" content="#f4eedf">
 <title>VIGIL | Intelligence Command</title>
 <style>
 :root {
-  --bg:#07111f;--panel:#0c1a2b;--panel2:#102238;
-  --border:#203950;--text:#eaf3fc;--muted:#8ba1b8;
-  --cyan:#55d9e9;--green:#4be0ad;--amber:#f0b85b;
-  --red:#ff737d;
+  --bg:#f4eedf;
+  --panel:#fbf7ec;
+  --panel2:#eee5d2;
+  --border:#d8c9a8;
+  --text:#293b2d;
+  --muted:#777563;
+  --cyan:#ad843d;
+  --green:#52704e;
+  --amber:#ad843d;
+  --red:#a64c3e;
 }
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,"Segoe UI",Arial,sans-serif;font-size:13px}
 button,input,textarea,select{font:inherit}
 button{cursor:pointer}
-.topbar{height:68px;padding:0 25px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:#091624;position:sticky;top:0;z-index:10}
+.topbar{height:68px;padding:0 25px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:#f4eedf;position:sticky;top:0;z-index:10}
 .brand{display:flex;align-items:center;gap:12px}
-.brand-icon{height:37px;width:37px;border:1px solid #39778b;border-radius:9px;display:grid;place-items:center;color:var(--cyan);font-size:20px;font-weight:900}
+.brand-icon{height:37px;width:37px;border:1px solid #b18a43;border-radius:9px;display:grid;place-items:center;color:var(--cyan);font-size:20px;font-weight:900}
 .brand-name{font-weight:850;letter-spacing:3px;font-size:17px}
 .brand-sub{font-size:9px;letter-spacing:1.7px;color:var(--muted);margin-top:3px}
 .top-right{display:flex;align-items:center;gap:18px}
-.system-status{display:flex;align-items:center;gap:8px;color:#9cb2c7;font-size:10px;letter-spacing:1px}
+.system-status{display:flex;align-items:center;gap:8px;color:#777563;font-size:10px;letter-spacing:1px}
 .pulse{width:7px;height:7px;background:var(--green);border-radius:50%;box-shadow:0 0 10px var(--green)}
-.top-button{background:transparent;border:1px solid var(--border);border-radius:6px;color:#b9cad9;padding:9px 13px;font-size:11px}
+.top-button{background:transparent;border:1px solid var(--border);border-radius:6px;color:#53634c;padding:9px 13px;font-size:11px}
 .top-button:hover{border-color:var(--cyan);color:var(--cyan)}
 .layout{max-width:1700px;margin:auto;padding:22px;display:grid;grid-template-columns:320px minmax(400px,1fr) 310px;gap:16px;align-items:start}
 .panel{background:var(--panel);border:1px solid var(--border);border-radius:10px;overflow:hidden}
@@ -33,90 +40,523 @@ button{cursor:pointer}
 .panel-kicker{color:var(--muted);font-size:10px}
 .form-body{padding:16px}
 .field{margin-bottom:13px}
-.field label{display:block;font-size:10px;letter-spacing:.9px;color:#a8bbce;margin-bottom:7px;font-weight:700}
-.field input,.field textarea,.field select{width:100%;background:#071522;border:1px solid #29445c;border-radius:6px;padding:10px 11px;color:#eaf3fc;outline:none;font-size:12px}
+.field label{display:block;font-size:10px;letter-spacing:.9px;color:#65735d;margin-bottom:7px;font-weight:700}
+.field input,.field textarea,.field select{width:100%;background:#fffdf6;border:1px solid #d3c4a2;border-radius:6px;padding:10px 11px;color:#293b2d;outline:none;font-size:12px}
 .field input:focus,.field textarea:focus,.field select:focus{border-color:var(--cyan);box-shadow:0 0 0 2px #55d9e918}
 .field textarea{resize:vertical;min-height:62px;line-height:1.5}
 .field textarea.description{min-height:100px}
-.field input::placeholder,.field textarea::placeholder{color:#617990}
+.field input::placeholder,.field textarea::placeholder{color:#777563}
 .two-col{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.hint{font-size:10px;color:#6f879e;line-height:1.5;margin-top:5px}
-.range-line{display:flex;justify-content:space-between;align-items:center;color:#a8bbce;font-size:10px;margin-bottom:7px}
+.hint{font-size:10px;color:#777563;line-height:1.5;margin-top:5px}
+.range-line{display:flex;justify-content:space-between;align-items:center;color:#65735d;font-size:10px;margin-bottom:7px}
 input[type=range]{padding:0;accent-color:var(--cyan)}
 .primary{width:100%;padding:12px;border:0;border-radius:6px;background:var(--cyan);color:#06131d;font-weight:850;letter-spacing:1px;font-size:11px}
 .primary:hover{filter:brightness(1.1)}
 .primary:disabled{opacity:.55;cursor:wait}
-.secondary{padding:9px 12px;border:1px solid var(--border);border-radius:6px;background:#0b1b2c;color:#b8cadb;font-size:10px}
+.secondary{padding:9px 12px;border:1px solid var(--border);border-radius:6px;background:#eee5d2;color:#53634c;font-size:10px}
 .secondary:hover{border-color:var(--cyan)}
 .form-message{font-size:11px;line-height:1.5;margin-top:10px;min-height:16px;color:var(--muted)}
 .center{min-width:0}
 .globe-panel{position:relative}
 .globe-top{padding:15px 17px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border)}
-.globe-stage{height:460px;position:relative;background:radial-gradient(ellipse at center,#102b40 0,#091827 55%,#07111f 100%);overflow:hidden}
+.globe-stage{height:460px;position:relative;background:radial-gradient(ellipse at center,#e8eadb 0,#eee5d2 55%,#f4eedf 100%);overflow:hidden}
 #globe{width:100%;height:100%;display:block;cursor:grab;touch-action:pan-y}
 #globe:active{cursor:grabbing}
 .globe-overlay{position:absolute;left:16px;top:15px;pointer-events:none}
-.overlay-label{font-size:9px;letter-spacing:1.5px;color:#83a1b8}
-.overlay-value{font-size:12px;color:#d9eaf6;margin-top:5px}
-.globe-bottom{padding:11px 16px;display:flex;gap:18px;flex-wrap:wrap;border-top:1px solid var(--border);color:#8ea5ba;font-size:10px}
+.overlay-label{font-size:9px;letter-spacing:1.5px;color:#777563}
+.overlay-value{font-size:12px;color:#293b2d;margin-top:5px}
+.globe-bottom{padding:11px 16px;display:flex;gap:18px;flex-wrap:wrap;border-top:1px solid var(--border);color:#777563;font-size:10px}
 .legend{display:flex;align-items:center;gap:7px}
 .legend-dot{width:7px;height:7px;border-radius:50%;background:var(--cyan)}
 .legend-line{width:18px;height:2px;background:#53758e}
 .legend-glow{width:18px;height:3px;background:#ffb45c;box-shadow:0 0 7px #ffb45c}
 .globe-controls{display:flex;gap:6px}
-.globe-controls button{width:27px;height:27px;border:1px solid var(--border);border-radius:5px;background:#102238;color:#c5d6e5}
+.globe-controls button{width:27px;height:27px;border:1px solid var(--border);border-radius:5px;background:#eee5d2;color:#53634c}
 .globe-controls button:hover{border-color:var(--cyan)}
-.globe-caption{font-size:10px;color:#70889f;padding:10px 15px;line-height:1.5}
+.globe-caption{font-size:10px;color:#777563;padding:10px 15px;line-height:1.5}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:13px}
 .stat{padding:14px;background:var(--panel);border:1px solid var(--border);border-radius:8px}
 .stat-label{font-size:9px;color:var(--muted);letter-spacing:1px}
 .stat-value{font-size:20px;font-weight:800;margin-top:8px}
-.stat-note{font-size:9px;color:#71889f;margin-top:4px}
+.stat-note{font-size:9px;color:#777563;margin-top:4px}
 .right-stack{display:flex;flex-direction:column;gap:14px}
 .status-body{padding:15px}
-.status-row{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #1a3044;font-size:11px}
+.status-row{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #ded2b8;font-size:11px}
 .status-row:last-child{border:0}
 .status-row span:first-child{color:var(--muted)}
-.pill{font-size:9px;padding:4px 7px;border-radius:20px;background:#183044;color:#a9c5d9;white-space:nowrap}
-.pill.green{background:#123a32;color:#6de5bb}
-.pill.amber{background:#3c3020;color:#f0c16e}
-.pill.red{background:#40252d;color:#ff9aa1}
+.pill{font-size:9px;padding:4px 7px;border-radius:20px;background:#eee5d2;color:#a9c5d9;white-space:nowrap}
+.pill.green{background:#e2eadb;color:#52704e}
+.pill.amber{background:#f1e7cf;color:#ad843d}
+.pill.red{background:#f1dfd9;color:#a64c3e}
 .evidence-body{padding:14px}
-.empty{padding:18px 8px;text-align:center;color:#71889f;font-size:11px;line-height:1.7}
-.finding{padding:12px 0;border-bottom:1px solid #1a3044}
+.empty{padding:18px 8px;text-align:center;color:#777563;font-size:11px;line-height:1.7}
+.finding{padding:12px 0;border-bottom:1px solid #ded2b8}
 .finding:last-child{border:0}
 .finding-title{font-weight:700;font-size:11px;line-height:1.5}
-.finding-meta{font-size:9px;color:#8198ad;margin-top:6px;line-height:1.6}
+.finding-meta{font-size:9px;color:#777563;margin-top:6px;line-height:1.6}
 .finding a{color:var(--cyan);text-decoration:none;font-size:10px;display:inline-block;margin-top:7px}
 .finding a:hover{text-decoration:underline}
-.category{display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid #1a3044;font-size:10px}
+.category{display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid #ded2b8;font-size:10px}
 .category:last-child{border:0}
-.category span:first-child{color:#b8c9d8}
+.category span:first-child{color:#53634c}
 .category strong{color:var(--cyan);font-size:10px}
 .bottom-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-top:15px}
 .log-body{padding:12px 15px;max-height:250px;overflow:auto}
-.log-item{padding:10px 0;border-bottom:1px solid #1a3044;display:flex;justify-content:space-between;gap:12px}
+.log-item{padding:10px 0;border-bottom:1px solid #ded2b8;display:flex;justify-content:space-between;gap:12px}
 .log-item:last-child{border:0}
 .log-name{font-size:11px;font-weight:700}
-.log-detail{font-size:9px;color:#8198ad;margin-top:5px}
+.log-detail{font-size:9px;color:#777563;margin-top:5px}
 .log-actions{display:flex;gap:5px;align-items:center}
-.log-actions button{background:transparent;border:1px solid var(--border);border-radius:4px;color:#9cb1c4;font-size:9px;padding:5px 7px}
+.log-actions button{background:transparent;border:1px solid var(--border);border-radius:4px;color:#777563;font-size:9px;padding:5px 7px}
 .section-heading{font-size:10px;letter-spacing:1.3px;font-weight:800;color:#d7e6f2}
-.notice{color:#71889f;font-size:9px;line-height:1.5;padding:10px 15px;border-top:1px solid #1a3044}
+.notice{color:#777563;font-size:9px;line-height:1.5;padding:10px 15px;border-top:1px solid #ded2b8}
 @media(max-width:1200px){.layout{grid-template-columns:290px minmax(350px,1fr)}.right-stack{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr}.right-stack .panel{min-width:0}}
 @media(max-width:760px){.layout{display:flex;flex-direction:column;padding:12px}.layout>*,.center,.right-stack{width:100%}.right-stack{display:flex}.globe-stage{height:360px}.bottom-grid{grid-template-columns:1fr}.topbar{padding:0 13px}.brand-sub{display:none}.system-status{font-size:9px}.stats{gap:6px}.stat{padding:10px}.stat-value{font-size:17px}}
+
+/* ===== VIGIL LIGHT COMMAND THEME ===== */
+html, body {
+  background:var(--bg);
+  color:var(--text);
+}
+body {
+  min-width:320px;
+}
+.topbar {
+  min-height:68px;
+  height:auto;
+  gap:14px;
+  flex-wrap:wrap;
+  background:#fbf7ec;
+  border-bottom:1px solid var(--border);
+  padding:12px 25px;
+}
+.brand {
+  flex-shrink:0;
+}
+.brand-icon {
+  background:#294a32;
+  color:#f4eedf;
+  border:1px solid #ad843d;
+  box-shadow:0 3px 10px rgba(83,65,35,.15);
+}
+.brand-name {
+  color:#294a32;
+  font-weight:900;
+}
+.brand-sub {
+  color:#777563;
+}
+.top-right {
+  flex-wrap:wrap;
+  justify-content:flex-end;
+  gap:9px;
+}
+.system-status {
+  color:#53634c;
+}
+.pulse {
+  background:#66834e;
+  box-shadow:0 0 7px rgba(102,131,78,.3);
+}
+.top-button {
+  background:#eee5d2;
+  color:#365b3d;
+  border:1px solid #d8c9a8;
+}
+.top-button:hover {
+  background:#e8eadb;
+  border-color:#ad843d;
+  color:#294a32;
+}
+.layout {
+  width:100%;
+  max-width:1700px;
+  grid-template-columns:minmax(270px,320px) minmax(0,1fr) minmax(260px,300px);
+  gap:16px;
+  padding:20px;
+}
+.panel,.stat {
+  background:#fbf7ec;
+  color:#293b2d;
+  border:1px solid #d8c9a8;
+  box-shadow:0 3px 14px rgba(83,65,35,.045);
+}
+.panel-head,.globe-top {
+  background:#eee5d2;
+  border-bottom:1px solid #ded2b8;
+}
+.panel-title,.section-heading {
+  color:#294a32;
+}
+.panel-kicker,.stat-label,.stat-note,.hint,.form-message {
+  color:#777563;
+}
+.field label,.range-line {
+  color:#53634c;
+}
+.field input,.field textarea,.field select {
+  background:#fffdf6;
+  color:#293b2d;
+  border:1px solid #d3c4a2;
+}
+.field input:focus,.field textarea:focus,.field select:focus {
+  border-color:#ad843d;
+  box-shadow:0 0 0 2px rgba(173,132,61,.15);
+}
+.field input::placeholder,.field textarea::placeholder {
+  color:#9b9582;
+}
+.primary {
+  background:#365b3d;
+  color:#fff9e9;
+  border:1px solid #365b3d;
+}
+.primary:hover {
+  background:#294a32;
+}
+.secondary {
+  background:#eee5d2;
+  color:#365b3d;
+  border-color:#d8c9a8;
+}
+.secondary:hover {
+  border-color:#ad843d;
+}
+.stat-value {
+  color:#294a32;
+}
+.status-row,.finding,.category,.log-item {
+  border-color:#ded2b8;
+}
+.status-row span:first-child,.category span:first-child {
+  color:#53634c;
+}
+.finding-title,.log-name {
+  color:#293b2d;
+}
+.finding-meta,.log-detail,.empty {
+  color:#777563;
+}
+.finding a {
+  color:#52704e;
+}
+.category strong {
+  color:#52704e;
+}
+.pill {
+  background:#eee5d2;
+  color:#53634c;
+}
+.pill.green {
+  background:#e2eadb;
+  color:#365b3d;
+}
+.pill.amber {
+  background:#f1e7cf;
+  color:#89692e;
+}
+.pill.red {
+  background:#f1dfd9;
+  color:#98493e;
+}
+.log-actions button {
+  background:#eee5d2;
+  color:#53634c;
+  border-color:#d8c9a8;
+}
+.notice {
+  background:#f4eedf;
+  color:#777563;
+  border-color:#ded2b8;
+}
+
+/* Keep the globe deliberately blue. */
+.globe-stage {
+  background:
+    radial-gradient(ellipse at 50% 45%,#174b70 0%,#0b2943 58%,#071827 100%);
+  border-color:#174b70;
+}
+.globe-overlay .overlay-label {
+  color:#a9c9df;
+}
+.globe-overlay .overlay-value {
+  color:#f0f7ff;
+}
+.globe-bottom {
+  background:#eee5d2;
+  color:#53634c;
+  border-color:#d8c9a8;
+}
+.globe-caption {
+  background:#fbf7ec;
+  color:#777563;
+}
+.globe-controls button {
+  background:#eee5d2;
+  color:#365b3d;
+  border-color:#d8c9a8;
+}
+.globe-controls button:hover {
+  border-color:#ad843d;
+}
+
+/* Responsive layout */
+@media(max-width:1200px) {
+  .layout {
+    grid-template-columns:minmax(260px,300px) minmax(0,1fr);
+  }
+  .right-stack {
+    grid-column:1/-1;
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+}
+@media(max-width:760px) {
+  .topbar {
+    padding:11px 13px;
+    align-items:flex-start;
+  }
+  .top-right {
+    width:100%;
+    justify-content:flex-start;
+  }
+  .layout {
+    display:flex;
+    flex-direction:column;
+    padding:12px;
+  }
+  .layout > *,.center,.right-stack {
+    width:100%;
+    min-width:0;
+  }
+  .right-stack {
+    display:flex;
+  }
+  .globe-stage {
+    height:340px;
+  }
+  .bottom-grid {
+    grid-template-columns:1fr;
+  }
+  .two-col {
+    grid-template-columns:1fr 1fr;
+  }
+  .stats {
+    grid-template-columns:repeat(3,minmax(0,1fr));
+  }
+}
+@media(max-width:420px) {
+  .brand-sub {
+    display:none;
+  }
+  .top-right {
+    gap:7px;
+  }
+  .top-button {
+    padding:8px 9px;
+    font-size:9px;
+  }
+  .two-col {
+    grid-template-columns:1fr;
+  }
+  .globe-stage {
+    height:290px;
+  }
+}
+
+
+.brand-icon {
+  display:block;
+  width:42px;
+  height:42px;
+  object-fit:contain;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  box-shadow:none;
+  flex-shrink:0;
+}
+</style>
+<link rel="stylesheet" href="/assets/vigil-theme.css">
+
+<style>
+/* VIGIL FLOATING GLOBE FINAL OVERRIDE */
+
+.panel.globe-panel {
+    background: transparent !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+    padding: 0 !important;
+}
+
+.globe-panel .globe-top {
+    background: transparent !important;
+    border: none !important;
+    padding: 8px 10px 12px !important;
+}
+
+.globe-panel .globe-stage {
+    position: relative !important;
+    background: transparent !important;
+    border: none !important;
+    overflow: visible !important;
+    isolation: isolate;
+    filter: none !important;
+}
+
+/* Soft blue atmospheric glow behind the globe */
+.globe-panel .globe-stage::before {
+    content: "";
+    position: absolute;
+    inset: 8% 12%;
+    border-radius: 50%;
+    background: radial-gradient(
+        circle,
+        rgba(45, 133, 220, .19),
+        rgba(45, 133, 220, .07) 48%,
+        transparent 73%
+    );
+    filter: blur(28px);
+    z-index: -1;
+    pointer-events: none;
+}
+
+/* Soft shadow underneath, creating a hovering effect */
+.globe-panel .globe-stage::after {
+    content: "";
+    position: absolute;
+    width: 48%;
+    height: 22px;
+    left: 26%;
+    bottom: 7%;
+    border-radius: 50%;
+    background: rgba(20, 49, 75, .24);
+    filter: blur(19px);
+    z-index: -1;
+    pointer-events: none;
+}
+
+.globe-panel #globe {
+    position: relative;
+    z-index: 1;
+    filter: drop-shadow(0 14px 17px rgba(15, 67, 112, .28));
+}
+
+.globe-panel .globe-bottom {
+    background: transparent !important;
+    border: none !important;
+    padding: 8px 12px !important;
+}
+
+.globe-panel .globe-caption {
+    background: transparent !important;
+    border: none !important;
+    padding: 6px 12px 12px !important;
+}
+
+.globe-panel .globe-controls button {
+    background: rgba(238, 229, 210, .85) !important;
+    border-color: #c9b47f !important;
+}
+
+</style>
+
+
+<style>
+
+.alert-generator-panel{grid-column:1/-1;min-width:0}
+.alert-generator-intro{
+  max-width:900px;color:var(--muted,#66716a);font-size:13px;
+  line-height:1.75;margin:2px 0 20px
+}
+.alert-generator-actions{
+  display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+  padding:14px;background:rgba(184,139,66,.07);
+  border:1px solid rgba(184,139,66,.22);border-radius:8px
+}
+.alert-generate-btn{
+  background:var(--gold,#b88b42);color:#171717;border:0;border-radius:5px;
+  padding:12px 19px;font-size:11px;font-weight:800;
+  letter-spacing:.65px;cursor:pointer;transition:opacity .2s
+}
+.alert-generate-btn:disabled{opacity:.55;cursor:wait}
+.alert-generator-message{
+  flex:1;min-width:190px;font-size:12px;line-height:1.6;
+  color:var(--muted,#66716a)
+}
+.alert-results{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));
+  gap:14px;margin-top:18px;min-width:0
+}
+.generated-alert{
+  min-width:0;padding:18px;border:1px solid rgba(184,139,66,.32);
+  border-radius:9px;background:var(--panel,#fffdf8);
+  box-shadow:0 3px 12px rgba(30,35,25,.045)
+}
+.generated-alert h3{
+  color:var(--text,#26332b);font-size:15px;line-height:1.5;
+  font-weight:800;margin:13px 0 9px;overflow-wrap:anywhere
+}
+.generated-alert p{
+  color:var(--text,#26332b);font-size:12px;line-height:1.8;
+  margin:10px 0;overflow-wrap:anywhere
+}
+.generated-alert-meta{
+  display:flex;align-items:center;gap:7px;flex-wrap:wrap;
+  font-size:10px;line-height:1.5;text-transform:uppercase;
+  letter-spacing:.45px;color:var(--muted,#66716a)
+}
+.generated-alert-tag{
+  display:inline-block;border:1px solid rgba(184,139,66,.45);
+  border-radius:4px;padding:5px 8px;color:var(--text,#354238);
+  font-weight:700;background:rgba(184,139,66,.07)
+}
+.generated-alert-evidence{
+  margin-top:15px;padding:12px;border-radius:6px;
+  background:rgba(90,105,80,.055);border:1px solid rgba(90,105,80,.13)
+}
+.generated-alert-evidence-title{
+  font-size:10px;font-weight:800;letter-spacing:.8px;
+  color:var(--muted,#66716a);margin-bottom:8px
+}
+.generated-alert-evidence p{
+  font-size:11px;line-height:1.7;margin:5px 0;color:var(--muted,#66716a)
+}
+.generated-alert-evidence strong{color:var(--text,#354238)}
+.generated-alert a{
+  display:inline-block;margin-top:9px;font-size:11px;
+  font-weight:800;color:var(--gold,#9b702c);overflow-wrap:anywhere
+}
+.generated-alert-note{
+  font-size:10px;line-height:1.7;color:var(--muted,#66716a);
+  margin-top:13px;overflow-wrap:anywhere
+}
+.alert-generator-note{
+  margin-top:17px;padding-top:12px;border-top:1px solid rgba(120,130,115,.2);
+  font-size:10px;line-height:1.7;letter-spacing:.15px;
+  color:var(--muted,#66716a)
+}
+@media(max-width:600px){
+  .alert-generate-btn{width:100%}
+  .alert-generator-actions{align-items:stretch}
+  .generated-alert{padding:14px}
+}
+
 </style>
 </head>
 <body>
 <header class="topbar">
   <div class="brand">
-    <div class="brand-icon">V</div>
+    <img class="brand-icon" src="/assets/vigil-favicon.png" alt="VIGIL logo">
     <div>
       <div class="brand-name">VIGIL</div>
       <div class="brand-sub">AGRICULTURAL INTELLIGENCE COMMAND</div>
     </div>
   </div>
   <div class="top-right">
+    <a class="top-button" href="/markets" style="text-decoration:none">MARKETS &amp; INDICATORS</a>
     <div class="system-status"><span class="pulse"></span> SYSTEM ONLINE</div>
     <button class="top-button" id="logout">LOG OUT</button>
   </div>
@@ -269,6 +709,11 @@ input[type=range]{padding:0;accent-color:var(--cyan)}
     </section>
   </aside>
 
+
+  <section class="panel alert-generator-panel" id="alertGeneratorPanel">
+    <div class="alert-results" id="generatedAlerts"></div>
+  </section>
+
   <section class="panel" style="grid-column:1/-1">
     <div class="panel-head">
       <div class="panel-title">RECENT CRISIS SCENARIOS</div>
@@ -292,7 +737,7 @@ const ctx = canvas.getContext("2d");
 
 let capitals = [];
 let landDots = [];
-let rotation = { lon: -18, lat: 12 };
+let rotation = { lon:-18, lat: 12 };
 let zoom = 1;
 let dragging = false;
 let lastPointer = null;
@@ -335,6 +780,12 @@ function drawGlobe(){
   const w=canvas.clientWidth,h=canvas.clientHeight;
   if(!w||!h)return;
   ctx.clearRect(0,0,w,h);
+
+  // Automatic rotation, paused during manual interaction.
+  if(!dragging){
+    rotation.lon += 0.06;
+  }
+
   const cx=w/2,cy=h/2,r=Math.min(w*.39,h*.43)*zoom;
   const sphere=ctx.createRadialGradient(cx-r*.3,cy-r*.35,r*.04,cx,cy,r);
   sphere.addColorStop(0,"#153c55");
@@ -368,7 +819,7 @@ function drawGlobe(){
   const visible=capitals.map(c=>({...c,p:project(c.lat,c.lon,cx,cy,r)}))
     .filter(c=>c.p.z>0.015);
 
-  // Pointillist land surface: tiny grey dots form the continents.
+  // Pointillist land surface:tiny grey dots form the continents.
   for(const dot of landDots){
     const p=project(dot.lat,dot.lon,cx,cy,r);
     if(p.z<=0.015)continue;
@@ -391,7 +842,7 @@ function drawGlobe(){
   }
   ctx.stroke();
 
-  // Scenario connections: focus-country capital to involved-country capitals.
+  // Scenario connections:focus-country capital to involved-country capitals.
   const focus=( $("focusCountry").value || "India").trim().toLowerCase();
   const focusCapital=capitals.find(c=>c.country.toLowerCase()===focus ||
     c.country.toLowerCase().includes(focus));
@@ -428,6 +879,25 @@ function drawGlobe(){
     ctx.fill();ctx.shadowBlur=0;
   }
 
+  // Day/night shadow, clipped to the spherical surface.
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(cx,cy,r,0,Math.PI*2);
+  ctx.clip();
+
+  const night=ctx.createLinearGradient(cx-r,cy,cx+r,cy);
+  night.addColorStop(0,"rgba(2,7,18,.78)");
+  night.addColorStop(.30,"rgba(2,7,18,.70)");
+  night.addColorStop(.43,"rgba(2,7,18,.56)");
+  night.addColorStop(.52,"rgba(2,7,18,.25)");
+  night.addColorStop(.62,"rgba(2,7,18,.035)");
+  night.addColorStop(.70,"rgba(2,7,18,0)");
+  night.addColorStop(1,"rgba(2,7,18,0)");
+
+  ctx.fillStyle=night;
+  ctx.fillRect(cx-r,cy-r,r*2,r*2);
+  ctx.restore();
+
   // Subtle outer ring.
   ctx.beginPath();ctx.arc(cx,cy,r+7,0,Math.PI*2);
   ctx.strokeStyle="rgba(85,217,233,.09)";ctx.setLineDash([2,7]);ctx.stroke();ctx.setLineDash([]);
@@ -455,8 +925,7 @@ function pointInLand(lon,lat,features){
     const polygons=geometry.type==="Polygon"
       ? [geometry.coordinates]
       : geometry.type==="MultiPolygon"
-        ? geometry.coordinates
-        : [];
+        ? geometry.coordinates:[];
 
     for(const polygon of polygons){
       if(!polygon.length || !pointInRing(lon,lat,polygon[0]))continue;
@@ -576,8 +1045,10 @@ function renderLogs(){
       <div><div class="log-name">${escapeHTML(x.name)}</div>
       <div class="log-detail">${escapeHTML(x.date||"Date not specified")} · ${escapeHTML(x.countries)}</div></div>
       <div class="log-actions"><span class="pill">${escapeHTML(x.status||"SUBMITTED")}</span>
-      <button data-load="${i}">LOAD</button></div>
+      <button data-load="${i}">LOAD</button>
+      <button type="button" data-delete="${i}" class="delete-scenario">DELETE</button></div>
     </div>`).join("");
+
   host.querySelectorAll("[data-load]").forEach(btn=>btn.onclick=()=>{
     const x=logs[Number(btn.dataset.load)];
     $("conflict").value=x.name;
@@ -589,17 +1060,48 @@ function renderLogs(){
     $("eventDate").value=x.date||"";
     highlightedCountries=splitList(x.countries);
   });
+
+  host.querySelectorAll("[data-delete]").forEach(btn=>btn.onclick=()=>{
+    const index=Number(btn.dataset.delete);
+    let current=[];
+    try {
+      current=JSON.parse(localStorage.getItem("vigil_scenarios")||"[]");
+    } catch {
+      current=[];
+    }
+    if (!Number.isInteger(index) || index<0 || index>=current.length) return;
+    current.splice(index,1);
+    localStorage.setItem("vigil_scenarios",JSON.stringify(current));
+    renderLogs();
+  });
 }
 
 function renderSummary(data){
   const summary=data.category_summary||{};
-  const errors=(data.search_errors||[]).length;
+  const errors=data.search_errors||[];
+  const providers=data.search_providers_used||[];
+  const unresolvedErrors=errors.filter(error=>{
+    const message=String(error.error||"").toLowerCase();
+    return !(
+      error.provider==="tavily" &&
+      message.includes("switching to publisher rss") &&
+      providers.includes("publisher_rss")
+    );
+  });
+
+  const partial=unresolvedErrors.length>0;
+  const providerNames=providers.length
+    ? providers.map(name=>escapeHTML(String(name).replaceAll("_"," "))).join(", ")
+    : "Not reported";
+
   $("analysisSummary").innerHTML=`
-    <div class="status-row"><span>Analysis status</span><span class="pill ${errors?"amber":"green"}">${errors?"PARTIAL":"COMPLETED"}</span></div>
+    <div class="status-row"><span>Analysis status</span><span class="pill ${partial?"amber":"green"}">${partial?"PARTIAL":"COMPLETED"}</span></div>
+    <div class="status-row"><span>Search provider</span><strong>${providerNames}</strong></div>
     <div class="status-row"><span>Searches completed</span><strong>${Number(data.searches_completed||0)}</strong></div>
     <div class="status-row"><span>Evidence matches</span><strong>${Number(data.agricultural_evidence_count||0)}</strong></div>
-    <div class="status-row"><span>Search errors</span><strong>${errors}</strong></div>
-    <div class="status-row"><span>Farmer alerts</span><span class="pill amber">NOT GENERATED</span></div>`;
+    <div class="status-row"><span>Search errors</span><strong>${unresolvedErrors.length}</strong></div>
+    <div class="status-row"><span>Farmer alerts</span><span class="pill amber">MANUAL REVIEW</span></div>`;
+
   const entries=Object.entries(summary);
   $("categorySummary").innerHTML=entries.length?entries.map(([name,item])=>`
     <div class="category"><span>${escapeHTML(name.replaceAll("_"," "))}</span>
@@ -656,6 +1158,7 @@ $("crisisForm").addEventListener("submit",async e=>{
     if(!response.ok)throw new Error(data.detail||"Analysis request failed.");
     lastAnalysis=data;
     renderSummary(data);renderEvidence(data);
+    renderGeneratedAlerts(data.alerts || []);
     $("analysisTime").textContent=new Date().toLocaleTimeString();
     saveLog({
       name:payload.conflict_name,countries:countries.join(", "),
@@ -665,12 +1168,73 @@ $("crisisForm").addEventListener("submit",async e=>{
     });
     $("formMessage").textContent="Analysis completed. Review the evidence and source dates before drawing conclusions.";
   }catch(err){
-    $("formMessage").textContent="Analysis error: "+err.message;
+    $("formMessage").textContent="Analysis error:"+err.message;
   }finally{
     button.disabled=false;button.textContent="RUN AGRICULTURAL IMPACT ANALYSIS →";
   }
 });
 
+
+
+function renderGeneratedAlerts(alerts) {
+  const results = $("generatedAlerts");
+
+  if (!alerts.length) {
+    results.innerHTML = "";
+    return;
+  }
+
+  results.innerHTML = alerts.map(alert => {
+    const evidence = alert.evidence || {};
+    const sourceUrl = typeof evidence.source_url === "string" &&
+      /^https?:\/\//i.test(evidence.source_url)
+        ? evidence.source_url : "";
+
+    const sourceLink = sourceUrl
+      ? `<a href="${escapeHTML(sourceUrl)}" target="_blank" rel="noopener noreferrer">OPEN EVIDENCE SOURCE ↗</a>`
+      : "";
+
+    const ageDays = evidence.age_days;
+    const ageText = ageDays === 0 || ageDays
+      ? `${escapeHTML(ageDays)} days`
+      : "Unknown";
+
+    return `
+      <article class="generated-alert">
+        <div class="generated-alert-meta">
+          <span class="generated-alert-tag">PENDING HUMAN REVIEW</span>
+          <span class="generated-alert-tag">${escapeHTML(alert.severity || "UNASSESSED")}</span>
+        </div>
+
+        <h3>${escapeHTML(alert.title || "VIGIL Agricultural Alert")}</h3>
+
+        <div class="generated-alert-meta">
+          <span>${escapeHTML(String(alert.category || "Unclassified").replaceAll("_", " "))}</span>
+          <span>· ${escapeHTML(alert.confidence || "Unknown")} confidence</span>
+        </div>
+
+        <p>${escapeHTML(alert.message || "No alert message returned.")}</p>
+
+        <div class="generated-alert-evidence">
+          <div class="generated-alert-evidence-title">EVIDENCE &amp; SOURCE DETAILS</div>
+          <p><strong>Source:</strong> ${escapeHTML(evidence.source || "Not specified")}</p>
+          <p><strong>Published:</strong> ${escapeHTML(evidence.published_date || "Date unavailable")}</p>
+          <p><strong>Age:</strong> ${ageText}</p>
+          <p><strong>Claim type:</strong> ${escapeHTML(evidence.claim_type || "Not specified")}</p>
+          <p><strong>Event relevance:</strong> ${escapeHTML(evidence.event_relevance || "Not established")}</p>
+          <p><strong>India relevance:</strong> ${escapeHTML(evidence.india_relevance || "Not established")}</p>
+          ${evidence.excerpt ? `<p><strong>Source excerpt:</strong> ${escapeHTML(evidence.excerpt)}</p>` : ""}
+          ${sourceLink}
+        </div>
+
+        <div class="generated-alert-note">
+          Alert ID: ${escapeHTML(alert.alert_id || "Unavailable")}<br>
+          Status: ${escapeHTML(alert.status || "pending_manual_review")}<br>
+          Automatically published: NO
+        </div>
+      </article>`;
+  }).join("");
+}
 $("logout").onclick=()=>{
   sessionStorage.removeItem("vigil_demo_access");
   location.href="/";
@@ -691,5 +1255,42 @@ drawGlobe();
 checkAPI();
 renderLogs();
 </script>
+
+<script>
+/* VIGIL SESSION-AWARE LOGO */
+(() => {
+  const destination =
+    sessionStorage.getItem("vigil_demo_access") === "granted"
+      ? "/dashboard"
+      : "/";
+
+  const logo =
+    document.querySelector(".brand-lockup") ||
+    document.querySelector(".brand");
+
+  if (!logo) return;
+
+  if (logo.tagName.toLowerCase() === "a") {
+    logo.href = destination;
+    logo.setAttribute("aria-label", "VIGIL home");
+    return;
+  }
+
+  const link = document.createElement("a");
+  link.className = logo.className;
+  link.style.cssText = logo.style.cssText;
+  link.style.textDecoration = "none";
+  link.style.color = "inherit";
+  link.href = destination;
+  link.setAttribute("aria-label", "VIGIL home");
+
+  while (logo.firstChild) {
+    link.appendChild(logo.firstChild);
+  }
+
+  logo.replaceWith(link);
+})();
+</script>
+
 </body>
 </html>

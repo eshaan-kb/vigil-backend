@@ -1,0 +1,85 @@
+import asyncio
+from datetime import datetime, timezone
+
+import httpx
+from fastapi import APIRouter, HTTPException, Query
+
+from backend.intelligence.schemas import SearchRequest
+from backend.intelligence.tavily import search_web
+
+router = APIRouter(
+    prefix="/api/v1/indicators",
+    tags=["Markets and Agricultural Indicators"],
+)
+
+
+@router.get("/research")
+async def research_indicator(
+    indicator: str = Query(..., min_length=2, max_length=120),
+    category: str = Query("Agriculture", max_length=100),
+):
+    indicator = indicator.strip()
+    category = category.strip()
+
+    current_query = (
+        f"{indicator} India latest available data current price "
+        f"market rate measurement status {category}"
+    )
+
+    outlook_query = (
+        f"{indicator} India forecast prediction outlook expected "
+        f"price trend next month next season {category}"
+    )
+
+    try:
+        current_request = SearchRequest(
+            query=current_query,
+            topic="news",
+            max_results=5,
+        )
+        outlook_request = SearchRequest(
+            query=outlook_query,
+            topic="news",
+            max_results=5,
+        )
+
+        current_data, outlook_data = await asyncio.gather(
+            search_web(current_request),
+            search_web(outlook_request),
+        )
+
+    except RuntimeError as exc:
+        raise HTTPException(status_code=503, detail=str(exc))
+    except httpx.HTTPStatusError as exc:
+        raise HTTPException(
+            status_code=502,
+            detail=f"Search provider returned HTTP {exc.response.status_code}",
+        )
+    except httpx.RequestError:
+        raise HTTPException(
+            status_code=502,
+            detail="Unable to connect to the live research provider.",
+        )
+
+    return {
+        "system": "VIGIL",
+        "indicator": indicator,
+        "category": category,
+        "focus_country": "India",
+        "status": "research_complete",
+        "current_information": current_data.get("results", []),
+        "forecast_information": outlook_data.get("results", []),
+        "current_result_count": current_data.get("result_count", 0),
+        "forecast_result_count": outlook_data.get("result_count", 0),
+        "percentage_change": None,
+        "percentage_change_note": (
+            "Not calculated: comparable numerical observations "
+            "must be available from reliable sources."
+        ),
+        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "notice": (
+            "Search findings are source-backed information, not "
+            "verified market quotations or guaranteed forecasts. "
+            "Check the original source before relying on a figure."
+        ),
+    }

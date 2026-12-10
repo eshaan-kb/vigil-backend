@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="icon" type="image/png" sizes="64x64" href="/assets/vigil-favicon.png?v=2">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f4eedf">
+<title>VIGIL | API Documentation</title>
+<style>
+:root {
+ --bg:#07111f;--panel:#0c1a2b;--panel2:#102238;
+ --text:#edf5ff;--muted:#91a5bd;--cyan:#55d9e9;
+ --line:rgba(142,181,211,.16);--green:#4be0ad;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);
+ font-family:Inter,"Segoe UI",Arial,sans-serif}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;
+ background:radial-gradient(ellipse at 80% 5%,rgba(22,112,157,.15),transparent 38%)}
+a{color:inherit;text-decoration:none}
+header{height:76px;padding:0 6%;display:flex;align-items:center;
+ justify-content:space-between;border-bottom:1px solid var(--line);
+ position:sticky;top:0;background:rgba(248,242,228,.97);
+ backdrop-filter:blur(15px);z-index:5}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:39px;height:39px;border:1px solid #55d9e9;
+ border-radius:10px;display:grid;place-items:center;color:var(--cyan);
+ font-size:21px;font-weight:800}
+.name{font-weight:850;letter-spacing:3px}
+.sub{font-size:9px;color:var(--muted);letter-spacing:2px;margin-top:4px}
+.nav{display:flex;align-items:center;gap:23px;font-size:12px;color:#53634c}
+.nav a:hover{color:var(--cyan)}
+.online{color:#777563;font-size:10px;letter-spacing:1px}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;
+ background:var(--green);margin-right:7px;box-shadow:0 0 9px var(--green)}
+.layout{max-width:1400px;margin:auto;padding:40px 6%;
+ display:grid;grid-template-columns:210px 1fr;gap:42px}
+aside{position:sticky;top:105px;align-self:start}
+.side-title{font-size:9px;letter-spacing:2px;color:#777563;
+ font-weight:800;margin:15px 0}
+.side-link{display:block;padding:11px 12px;border-radius:6px;
+ color:#777563;font-size:12px;margin:3px 0}
+.side-link:hover,.side-link.active{background:#e8eadb;color:var(--cyan)}
+.side-link span{color:#777563;margin-right:10px;font-family:monospace}
+main{min-width:0;position:relative}
+.eyebrow{color:var(--cyan);font-size:10px;font-weight:800;
+ letter-spacing:2.5px}
+h1{font-size:clamp(34px,4vw,52px);letter-spacing:-1.8px;margin:18px 0 12px}
+h1 span{color:var(--cyan)}
+.intro{color:#777563;font-size:14px;line-height:1.8;max-width:720px}
+.pills{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0 28px}
+.pill{border:1px solid var(--line);padding:9px 12px;border-radius:5px;
+ font-size:10px;color:#65735d}
+.pill b{color:var(--cyan)}
+.notice{padding:15px 17px;border:1px solid rgba(177,138,67,.35);
+ border-left:3px solid var(--cyan);background:rgba(177,138,67,.08);
+ border-radius:6px;color:#65735d;font-size:12px;line-height:1.7}
+.notice b{color:white}
+.section-head{display:flex;justify-content:space-between;align-items:center;
+ gap:15px;margin:42px 0 15px}
+h2{font-size:20px;margin:0}
+.section-head p{font-size:11px;color:#777563;margin:6px 0 0}
+.search,input,textarea{background:#fffdf6;border:1px solid var(--line);
+ border-radius:6px;color:var(--text);padding:10px 12px;outline:none}
+.search{width:240px;font-size:11px}
+.endpoint{background:linear-gradient(145deg,#eee5d2,#eee5d2);
+ border:1px solid var(--line);border-radius:9px;margin:12px 0;overflow:hidden}
+.endpoint-head{display:flex;align-items:center;gap:13px;padding:17px;
+ cursor:pointer}
+.method{min-width:55px;text-align:center;padding:6px;
+ border-radius:4px;font-size:10px;font-weight:850}
+.get{background:rgba(226,234,219,.9);color:#52704e}
+.post{background:rgba(232,234,219,.9);color:var(--cyan)}
+.path{font:13px ui-monospace,monospace;overflow-wrap:anywhere}
+.desc{font-size:11px;color:#777563;margin-top:5px}
+.endpoint-name{flex:1;min-width:0}
+.arrow{color:#777563}
+.endpoint-body{display:none;border-top:1px solid var(--line);padding:20px}
+.endpoint.open .endpoint-body{display:block}
+.endpoint.open .arrow{transform:rotate(180deg)}
+.columns{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.label{font-size:9px;color:#777563;letter-spacing:1.7px;
+ font-weight:800;margin-bottom:10px}
+.description{font-size:12px;color:#65735d;line-height:1.7}
+.code{background:#eee5d2;border:1px solid var(--line);border-radius:6px;
+ padding:13px;overflow:auto;color:#344c39;
+ font:11px/1.7 ui-monospace,monospace;white-space:pre-wrap}
+.param{font-size:11px;color:#65735d;margin:9px 0}
+.param code{color:var(--cyan)}
+.try{margin-top:20px;padding-top:18px;border-top:1px solid var(--line)}
+.try-title{font-size:11px;font-weight:800;letter-spacing:1px;margin-bottom:12px}
+textarea{width:100%;min-height:145px;resize:vertical;
+ font:11px/1.6 ui-monospace,monospace}
+input{font:11px ui-monospace,monospace}
+.query{width:100%}
+button{border:0;border-radius:5px;padding:10px 15px;
+ background:var(--cyan);color:#06131d;font-size:11px;
+ font-weight:800;cursor:pointer}
+button:disabled{opacity:.6;cursor:wait}
+.ghost{background:rgba(177,138,67,.08);border:1px solid var(--line);color:#53634c}
+.response{display:none;margin-top:14px}
+.response.show{display:block}
+.response-head{display:flex;justify-content:space-between;
+ color:#777563;font-size:10px;margin-bottom:8px}
+.response pre{background:#f4eedf;border:1px solid var(--line);
+ border-radius:6px;padding:13px;color:#344c39;
+ font:11px/1.6 ui-monospace,monospace;white-space:pre-wrap;
+ overflow-wrap:anywhere;max-height:350px;overflow:auto}
+footer{border-top:1px solid var(--line);padding:24px 6%;
+ display:flex;justify-content:space-between;color:#777563;font-size:10px}
+@media(max-width:850px){
+ .layout{grid-template-columns:1fr;gap:20px}
+ aside{position:static;display:flex;overflow:auto;gap:5px}
+ .side-title{display:none}.side-link{white-space:nowrap}
+ .columns{grid-template-columns:1fr}
+}
+@media(max-width:600px){
+ header{padding:0 5%}.nav{gap:12px}.nav a:not(:last-child),.online{display:none}
+ .layout{padding:28px 5%}.section-head{align-items:stretch;flex-direction:column}
+ .search{width:100%}footer{flex-direction:column;gap:8px}
+}
+
+/* VIGIL LIGHT THEME — API DOCUMENTATION */
+:root {
+  --bg:#f4eedf;
+  --panel:#fffdf6;
+  --panel2:#eee5d2;
+  --text:#263d35;
+  --muted:#756d5c;
+  --cyan:#315b45;
+  --line:rgba(151,119,70,.28);
+  --green:#315b45;
+}
+
+body {
+  background:var(--bg);
+  color:var(--text);
+}
+
+body:before {
+  background:
+    radial-gradient(ellipse at 80% 5%,rgba(177,138,67,.08),transparent 38%);
+}
+
+header {
+  background:rgba(248,242,228,.97);
+  border-bottom:1px solid var(--line);
+}
+
+.logo {
+  border:0;
+  background:transparent;
+  color:var(--green);
+}
+
+.name { color:#263d35; }
+.sub { color:#756d5c; }
+
+.nav { color:#53634c; }
+.nav a:hover { color:#a17b3c; }
+
+.side-link {
+  color:#53634c;
+}
+.side-link:hover,
+.side-link.active {
+  background:#e8eadb;
+  color:#315b45;
+}
+
+.side-link span { color:#977746; }
+
+.eyebrow,
+h1 span {
+  color:#a17b3c;
+}
+
+.pill b,
+.param code {
+  color:#315b45;
+}
+
+.notice b { color:#263d35; }
+
+.post {
+  background:rgba(232,234,219,.9);
+  color:#315b45;
+}
+
+button {
+  background:#315b45;
+  color:#fffdf6;
+}
+
+button:hover {
+  background:#244735;
+}
+
+.ghost {
+  background:#f2ead9;
+  border:1px solid var(--line);
+  color:#315b45;
+}
+
+.search,input,textarea {
+  color:#263d35;
+  background:#fffdf6;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color:#928a78;
+}
+
+.endpoint {
+  background:#fffdf6;
+  border-color:var(--line);
+}
+
+.endpoint-body {
+  border-color:var(--line);
+}
+
+.code,
+.response pre {
+  background:#eee5d2;
+  color:#344c39;
+  border-color:var(--line);
+}
+
+footer {
+  background:#f4eedf;
+  border-color:var(--line);
+  color:#756d5c;
+}
+
+</style>
+<link rel="stylesheet" href="/assets/vigil-theme.css">
+</head>
+<body>
+<header>
+ <a class="brand" href="/">
+  <img class="logo" src="/assets/vigil-favicon.png" alt="VIGIL logo" style="object-fit:contain;border:0;border-radius:0">
+  <div><div class="name">VIGIL</div><div class="sub">AGRICULTURAL INTELLIGENCE</div></div>
+ </a>
+ <div class="nav">
+  <a href="/">Home</a><a href="/dashboard">Dashboard</a>
+  <a href="/redoc">OpenAPI Reference</a>
+  <span class="online"><i class="dot"></i>API REFERENCE</span>
+ </div>
+</header>
+
+<div class="layout">
+<aside>
+ <div>
+  <div class="side-title">DOCUMENTATION</div>
+  <a class="side-link active" href="#overview"><span>00</span>Overview</a>
+  <a class="side-link" href="#intelligence"><span>01</span>Intelligence</a>
+  <a class="side-link" href="#events"><span>02</span>Conflict Events</a>
+  <a class="side-link" href="#impact"><span>03</span>Impact Analysis</a>
+  <a class="side-link" href="#data"><span>04</span>Official Data</a>
+  <div class="side-title">RESOURCES</div>
+  <a class="side-link" href="/openapi.json" target="_blank"><span>{ }</span>OpenAPI Schema</a>
+  <a class="side-link" href="/redoc" target="_blank"><span>↗</span>ReDoc Reference</a>
+ </div>
+</aside>
+
+<main id="overview">
+ <div class="eyebrow">DEVELOPER RESOURCES</div>
+ <h1>VIGIL API <span>Documentation</span></h1>
+ <p class="intro">A practical reference for the VIGIL intelligence backend. Explore available services, review request formats and test endpoints directly from this page.</p>
+ <div class="pills">
+  <div class="pill">VERSION <b>0.3.0</b></div>
+  <div class="pill">BASE PATH <b>/api/v1</b></div>
+  <div class="pill">FORMAT <b>JSON</b></div>
+  <div class="pill">FRAMEWORK <b>FastAPI</b></div>
+ </div>
+ <div class="notice"><b>Before you begin.</b> Requests are sent to this running VIGIL server. Some endpoints contact external intelligence or UN Comtrade services and may take several seconds. Interpret results alongside their source and data-quality notes.</div>
+
+ <div class="section-head"><div><h2>Endpoint Reference</h2><p>Expand an endpoint to inspect its parameters and test it.</p></div><input class="search" id="filter" placeholder="Search endpoints..."></div>
+
+ <section id="intelligence">
+ <div class="section-head"><div><h2>01 / Intelligence</h2><p>Live web intelligence and provider status.</p></div></div>
+ <article class="endpoint" data-search="intelligence status tavily provider">
+  <div class="endpoint-head"><span class="method get">GET</span><div class="endpoint-name"><div class="path">/api/v1/intelligence/status</div><div class="desc">Check whether the intelligence provider is configured.</div></div><span class="arrow">⌄</span></div>
+  <div class="endpoint-body">
+   <div class="columns"><div><div class="label">DESCRIPTION</div><p class="description">Returns the module name, provider and configuration state. This checks configuration, not live provider availability.</p><div class="label">EXAMPLE RESPONSE</div><div class="code">{
+  "module": "Live Web Intelligence",
+  "provider": "Tavily",
+  "configured": true
+}</div></div><div><div class="label">REQUEST</div><div class="code">GET /api/v1/intelligence/status</div></div></div>
+   <div class="try"><div class="try-title">TRY THIS ENDPOINT</div><button class="send" data-method="GET" data-path="/api/v1/intelligence/status">Send Request</button><div class="response"><div class="response-head"><span>RESPONSE</span><span class="status"></span></div><pre></pre></div></div>
+  </div>
+ </article>
+ <article class="endpoint" data-search="intelligence search post query news finance">
+  <div class="endpoint-head"><span class="method post">POST</span><div class="endpoint-name"><div class="path">/api/v1/intelligence/search</div><div class="desc">Search the configured intelligence provider.</div></div><span class="arrow">⌄</span></div>
+  <div class="endpoint-body">
+   <div class="columns"><div><div class="label">REQUEST BODY</div><div class="code">{
+  "query": "India fertilizer supply chain",
+  "topic": "general",
+  "time_range": "month",
+  "max_results": 5,
+  "include_domains": []
+}</div></div><div><div class="label">FIELD RULES</div>
+    <div class="param"><code>query</code> — required, 3–400 characters</div>
+    <div class="param"><code>topic</code> — general, news or finance</div>
+    <div class="param"><code>time_range</code> — day, week, month, year or null</div>
+    <div class="param"><code>max_results</code> — 1–10, default 8</div>
+    <div class="param"><code>include_domains</code> — up to 20 domains</div>
+   </div></div>
+   <div class="try"><div class="try-title">TRY THIS ENDPOINT</div><textarea class="body">{
+  "query": "India fertilizer supply chain",
+  "topic": "general",
+  "time_range": "month",
+  "max_results": 5,
+  "include_domains": []
+}</textarea><br><br><button class="ghost copy">Copy JSON</button> <button class="send" data-method="POST" data-path="/api/v1/intelligence/search">Send Request</button><div class="response"><div class="response-head"><span>RESPONSE</span><span class="status"></span></div><pre></pre></div></div>
+  </div>
+ </article>
+ </section>
+
+ <section id="events">
+ <div class="section-head"><div><h2>02 / Conflict Events</h2><p>Submit structured event information.</p></div></div>
+ <article class="endpoint" data-search="events conflict submit post">
+  <div class="endpoint-head"><span class="method post">POST</span><div class="endpoint-name"><div class="path">/api/v1/events/</div><div class="desc">Submit a conflict event record.</div></div><span class="arrow">⌄</span></div>
+  <div class="endpoint-body">
+   <div class="columns"><div><div class="label">REQUEST BODY</div><div class="code">{
+  "conflict_name": "Example regional conflict",
+  "countries_involved": ["Country A", "Country B"],
+  "affected_regions": [],
+  "affected_trade_routes": [],
+  "description": "A concise description of the event.",
+  "event_date": null,
+  "focus_country": "India"
+}</div></div><div><div class="label">FIELD RULES</div>
+    <div class="param"><code>conflict_name</code> — 3–200 characters</div>
+    <div class="param"><code>countries_involved</code> — 1–20 items</div>
+    <div class="param"><code>affected_regions</code> — optional, up to 30</div>
+    <div class="param"><code>affected_trade_routes</code> — optional, up to 20</div>
+    <div class="param"><code>description</code> — 10–3000 characters</div>
+    <div class="param"><code>event_date</code> — optional YYYY-MM-DD</div>
+    <div class="param"><code>focus_country</code> — defaults to India</div>
+   </div></div>
+   <div class="try"><div class="try-title">TRY THIS ENDPOINT</div><textarea class="body">{
+  "conflict_name": "Example regional conflict",
+  "countries_involved": ["Country A", "Country B"],
+  "affected_regions": [],
+  "affected_trade_routes": [],
+  "description": "A concise description of the event for API testing.",
+  "event_date": null,
+  "focus_country": "India"
+}</textarea><br><br><button class="ghost copy">Copy JSON</button> <button class="send" data-method="POST" data-path="/api/v1/events/">Send Request</button><div class="response"><div class="response-head"><span>RESPONSE</span><span class="status"></span></div><pre></pre></div></div>
+  </div>
+ </article>
+ </section>
+
+ <section id="impact">
+ <div class="section-head"><div><h2>03 / Agricultural Impact</h2><p>Assess possible agricultural exposure to an event.</p></div></div>
+ <article class="endpoint" data-search="impact analyze agriculture post conflict">
+  <div class="endpoint-head"><span class="method post">POST</span><div class="endpoint-name"><div class="path">/api/v1/impact/analyze</div><div class="desc">Run the agricultural impact analysis workflow.</div></div><span class="arrow">⌄</span></div>
+  <div class="endpoint-body">
+   <div class="columns"><div><div class="label">REQUEST BODY</div><div class="code">{
+  "conflict_name": "Example regional conflict",
+  "countries_involved": ["Country A", "Country B"],
+  "affected_regions": [],
+  "affected_trade_routes": [],
+  "description": "Describe the event and its known context.",
+  "event_date": null,
+  "focus_country": "India"
+}</div></div><div><div class="label">ANALYSIS NOTES</div><p class="description">Uses the ConflictEvent request schema. Results distinguish documented evidence from possible exposure. A potential trade connection is not proof of a confirmed shortage, price increase or direct farmer impact.</p><div class="label">COMMON ERRORS</div><div class="param"><code>422</code> — request validation failed</div><div class="param"><code>502</code> — upstream provider error</div><div class="param"><code>503</code> — provider not configured</div></div></div>
+   <div class="try"><div class="try-title">TRY THIS ENDPOINT</div><textarea class="body">{
+  "conflict_name": "Example regional conflict",
+  "countries_involved": ["Country A", "Country B"],
+  "affected_regions": [],
+  "affected_trade_routes": [],
+  "description": "Describe the event and its known context for analysis.",
+  "event_date": null,
+  "focus_country": "India"
+}</textarea><br><br><button class="ghost copy">Copy JSON</button> <button class="send" data-method="POST" data-path="/api/v1/impact/analyze">Send Request</button><div class="response"><div class="response-head"><span>RESPONSE</span><span class="status"></span></div><pre></pre></div></div>
+  </div>
+ </article>
+ </section>
+
+
+ <section id="alerts">
+ <div class="section-head"><div><h2>04 / VIGIL Alert Generation</h2><p>Generate evidence-backed agricultural alert drafts for India.</p></div></div>
+ <article class="endpoint" data-search="vigil alerts generate agricultural risk drafts manual review post">
+  <div class="endpoint-head"><span class="method post">POST</span><div class="endpoint-name"><div class="path">/api/v1/alerts/generate</div><div class="desc">Analyse an event and generate eligible agricultural alert drafts.</div></div><span class="arrow">⌄</span></div>
+  <div class="endpoint-body">
+   <div class="columns">
+    <div><div class="label">REQUEST BODY</div><div class="code">{
+  "conflict_name": "Example regional conflict",
+  "countries_involved": ["Country A", "Country B"],
+  "affected_regions": ["Example region"],
+  "affected_trade_routes": [],
+  "description": "Example conflict details for testing agricultural impact analysis.",
+  "event_date": "2026-12-09",
+  "focus_country": "India"
+}</div></div>
+    <div><div class="label">ENGINE BEHAVIOUR</div><p class="description">Screens agricultural evidence across five categories. Only eligible, recent, India-relevant findings can produce alert drafts.</p><div class="label">REVIEW POLICY</div><p class="description">Generated alerts remain pending manual review. This endpoint does not publish farmer-facing alerts or send them to connected hardware.</p><div class="label">COMMON ERRORS</div><div class="param"><code>422</code> — request validation failed</div><div class="param"><code>503</code> — required provider unavailable</div></div>
+   </div>
+   <div class="try"><div class="try-title">TRY THIS ENDPOINT</div><textarea class="body">{
+  "conflict_name": "Example regional conflict",
+  "countries_involved": ["Country A", "Country B"],
+  "affected_regions": ["Example region"],
+  "affected_trade_routes": [],
+  "description": "Example conflict details for testing agricultural impact analysis.",
+  "event_date": "2026-12-09",
+  "focus_country": "India"
+}</textarea><br><br><button class="ghost copy">Copy JSON</button> <button class="send" data-method="POST" data-path="/api/v1/alerts/generate">Send Request</button><div class="response"><div class="response-head"><span>RESPONSE</span><span class="status"></span></div><pre></pre></div></div>
+  </div>
+ </article>
+ </section>
+\n <section id="data">
+ <div class="section-head"><div><h2>05 / Official Trade Data</h2><p>India trade records sourced from UN Comtrade.</p></div></div>
+ <article class="endpoint" data-search="comtrade data trade imports exports get">
+  <div class="endpoint-head"><span class="method get">GET</span><div class="endpoint-name"><div class="path">/api/v1/data/comtrade</div><div class="desc">Retrieve India trade data for a selected commodity and period.</div></div><span class="arrow">⌄</span></div>
+  <div class="endpoint-body">
+   <div class="columns"><div><div class="label">QUERY PARAMETERS</div><div class="param"><code>period</code> — four-digit year; default 2025</div><div class="param"><code>commodity_code</code> — TOTAL or 2–6 digit code; default 3102</div><div class="param"><code>flow_code</code> — M imports or X exports</div><div class="label">EXAMPLE</div><div class="code">?period=2025&amp;commodity_code=3102&amp;flow_code=M</div></div><div><div class="label">DATA NOTES</div><p class="description">Reporter is India (UN Comtrade reporter code 699). Trade statistics alone do not establish domestic availability or a supply disruption.</p></div></div>
+   <div class="try"><div class="try-title">TRY THIS ENDPOINT</div><input class="query querystring" value="?period=2025&amp;commodity_code=3102&amp;flow_code=M"><br><br><button class="send" data-method="GET" data-query="1" data-path="/api/v1/data/comtrade">Send Request</button><div class="response"><div class="response-head"><span>RESPONSE</span><span class="status"></span></div><pre></pre></div></div>
+  </div>
+ </article>
+ <article class="endpoint" data-search="fertilizers comtrade categories trade">
+  <div class="endpoint-head"><span class="method get">GET</span><div class="endpoint-name"><div class="path">/api/v1/data/comtrade/fertilizers</div><div class="desc">Retrieve trade records for four fertilizer categories.</div></div><span class="arrow">⌄</span></div>
+  <div class="endpoint-body">
+   <div class="columns"><div><div class="label">QUERY PARAMETERS</div><div class="param"><code>period</code> — four-digit year; default 2025</div><div class="param"><code>flow_code</code> — M imports or X exports</div></div><div><div class="label">CATEGORIES</div><p class="description">Nitrogenous (3102), phosphatic (3103), potassic (3104), and other/mixed fertilizers (3105). Queries run sequentially and may take several seconds.</p></div></div>
+   <div class="try"><div class="try-title">TRY THIS ENDPOINT</div><input class="query querystring" value="?period=2025&amp;flow_code=M"><br><br><button class="send" data-method="GET" data-query="1" data-path="/api/v1/data/comtrade/fertilizers">Send Request</button><div class="response"><div class="response-head"><span>RESPONSE</span><span class="status"></span></div><pre></pre></div></div>
+  </div>
+ </article>
+ <article class="endpoint" data-search="fertilizer alert warning data quality">
+  <div class="endpoint-head"><span class="method get">GET</span><div class="endpoint-name"><div class="path">/api/v1/data/comtrade/fertilizers/alert</div><div class="desc">Generate a data-quality alert from fertilizer trade records.</div></div><span class="arrow">⌄</span></div>
+  <div class="endpoint-body">
+   <div class="columns"><div><div class="label">QUERY PARAMETERS</div><div class="param"><code>period</code> — four-digit year; default 2025</div><div class="param"><code>flow_code</code> — M imports or X exports</div></div><div><div class="label">INTERPRETATION</div><p class="description">This is a data-quality warning, not a shortage alert. It identifies missing, aggregate or non-reported records. Trade data alone cannot confirm a shortage or price increase.</p></div></div>
+   <div class="try"><div class="try-title">TRY THIS ENDPOINT</div><input class="query querystring" value="?period=2025&amp;flow_code=M"><br><br><button class="send" data-method="GET" data-query="1" data-path="/api/v1/data/comtrade/fertilizers/alert">Send Request</button><div class="response"><div class="response-head"><span>RESPONSE</span><span class="status"></span></div><pre></pre></div></div>
+  </div>
+ </article>
+ </section>
+
+ <div class="section-head"><div><h2>Response Conventions</h2><p>General guidance for interpreting API results.</p></div></div>
+ <div class="columns">
+  <div class="notice"><b>422 · Validation error</b><br>Request fields or query parameters do not match the expected schema.</div>
+  <div class="notice"><b>502 / 503 · Provider error</b><br>An external service failed or a required provider is not configured.</div>
+ </div>
+</main>
+</div>
+<footer><span>VIGIL — GLOBAL AGRICULTURAL INTELLIGENCE</span><span>API DOCUMENTATION · VERSION 0.3.0</span></footer>
+
+<script>
+document.querySelectorAll(".endpoint-head").forEach(head=>{
+ head.addEventListener("click",()=>head.closest(".endpoint").classList.toggle("open"));
+});
+document.getElementById("filter").addEventListener("input",e=>{
+ const q=e.target.value.toLowerCase();
+ document.querySelectorAll(".endpoint").forEach(card=>{
+  card.style.display=card.dataset.search.includes(q)||card.textContent.toLowerCase().includes(q)?"":"none";
+ });
+});
+document.querySelectorAll(".copy").forEach(btn=>btn.addEventListener("click",async()=>{
+ const area=btn.closest(".try").querySelector("textarea");
+ try{await navigator.clipboard.writeText(area.value);btn.textContent="Copied";}
+ catch{area.select();document.execCommand("copy");btn.textContent="Copied";}
+ setTimeout(()=>btn.textContent="Copy JSON",1400);
+}));
+document.querySelectorAll(".send").forEach(btn=>btn.addEventListener("click",async()=>{
+ const panel=btn.closest(".try"),result=panel.querySelector(".response");
+ const status=result.querySelector(".status"),pre=result.querySelector("pre");
+ const method=btn.dataset.method;
+ let url=btn.dataset.path,options={method,headers:{}};
+ if(btn.dataset.query){
+  const q=panel.querySelector(".querystring").value.trim();
+  if(q)url+=q.startsWith("?")?q:"?"+q;
+ }
+ if(method==="POST"){
+  try{
+   options.body=JSON.stringify(JSON.parse(panel.querySelector("textarea").value));
+   options.headers["Content-Type"]="application/json";
+  }catch{
+   result.classList.add("show");status.textContent="INVALID JSON";
+   pre.textContent="Please correct the request body.";return;
+  }
+ }
+ btn.disabled=true;btn.textContent="Sending...";
+ result.classList.add("show");status.textContent="REQUEST IN PROGRESS";
+ pre.textContent="Waiting for VIGIL API...";
+ try{
+  const response=await fetch(url,options);
+  const raw=await response.text();let output=raw;
+  try{output=JSON.stringify(JSON.parse(raw),null,2)}catch{}
+  status.textContent=response.status+" "+response.statusText;
+  pre.textContent=output||"(empty response)";
+ }catch(error){
+  status.textContent="NETWORK ERROR";
+  pre.textContent="Could not reach the API. Check that the server is running.\n"+error.message;
+ }finally{
+  btn.disabled=false;btn.textContent="Send Request";
+ }
+}));
+const navLinks=document.querySelectorAll(".side-link[href^='#']");
+if("IntersectionObserver"in window){
+ const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{
+  if(entry.isIntersecting)navLinks.forEach(link=>
+   link.classList.toggle("active",link.getAttribute("href")==="#"+entry.target.id));
+ }),{rootMargin:"-20% 0px -70% 0px"});
+ document.querySelectorAll("main section,main#overview").forEach(s=>observer.observe(s));
+}
+</script>
+</body>
+</html>

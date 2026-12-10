@@ -1,0 +1,83 @@
+from uuid import uuid4
+from datetime import datetime, timezone
+
+
+def generate_alerts(event, findings: list) -> list:
+    """
+    Generate evidence-backed alert drafts.
+    Only recent, India-relevant evidence eligible for manual review
+    can produce an alert.
+    """
+
+    alerts = []
+    processed_categories = set()
+
+    for finding in findings:
+        category = finding.get("category")
+
+        if category in processed_categories:
+            continue
+
+        if not finding.get("eligible_for_manual_alert_review"):
+            continue
+
+        claim_type = finding.get("source_claim_type")
+
+        if claim_type not in (
+            "source_reports_disruption",
+            "source_discusses_potential_risk",
+        ):
+            continue
+
+        processed_categories.add(category)
+
+        reported = claim_type == "source_reports_disruption"
+
+        severity = "high" if reported else "moderate"
+
+        if reported:
+            message = (
+                f"A source reports a disruption involving "
+                f"{category.replace('_', ' ')} linked to "
+                f"{event.conflict_name}. Possible implications "
+                f"for Indian agriculture require verification."
+            )
+        else:
+            message = (
+                f"A potential risk involving "
+                f"{category.replace('_', ' ')} has been identified "
+                f"in connection with {event.conflict_name}. "
+                f"Monitor developments affecting India."
+            )
+
+        alerts.append({
+            "alert_id": str(uuid4()),
+            "system": "VIGIL",
+            "alert_type": "agricultural_risk",
+            "category": category,
+            "severity": severity,
+            "status": "pending_manual_review",
+            "title": (
+                "Reported agricultural supply disruption"
+                if reported
+                else "Potential agricultural supply risk"
+            ),
+            "message": message,
+            "focus_country": event.focus_country,
+            "conflict_name": event.conflict_name,
+            "evidence": {
+                "claim_type": claim_type,
+                "source": finding.get("source"),
+                "source_class": finding.get("source_class"),
+                "source_url": finding.get("url"),
+                "published_date": finding.get("published_date"),
+                "excerpt": finding.get("evidence_excerpt"),
+                "freshness": finding.get("freshness"),
+                "india_relevance": finding.get("india_relevance"),
+            },
+            "generated_at": datetime.now(timezone.utc).isoformat(),
+            "requires_human_approval": True,
+            "automatically_published": False,
+        })
+
+    return alerts

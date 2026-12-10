@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VIGIL | Secure Access</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#f4eedf;color:#293b2d;font-family:Segoe UI,Arial,sans-serif;display:grid;place-items:center;padding:20px}
+body:before{content:"";position:fixed;inset:0;background:radial-gradient(circle at 50% 40%,#eee5d2 0,transparent 48%);pointer-events:none}
+.panel{position:relative;width:100%;max-width:430px;padding:42px;background:rgba(251,247,236,.97);border:1px solid #d8c9a8;border-radius:14px;box-shadow:0 20px 80px rgba(83,65,35,.12)}
+.brand{text-align:center;font-size:25px;font-weight:800;letter-spacing:5px}
+.sub{text-align:center;color:#52704e;font-size:10px;letter-spacing:3px;margin-top:8px}
+h1{font-size:24px;text-align:center;margin:38px 0 8px}
+.desc{text-align:center;color:#777563;font-size:13px;margin-bottom:30px}
+label{display:block;font-size:12px;color:#53634c;margin:18px 0 8px}
+input{width:100%;padding:14px;background:#fffdf6;border:1px solid #29445a;border-radius:6px;color:white;outline:none}
+input:focus{border-color:#55d9e9}
+button{width:100%;padding:14px;margin-top:27px;border:0;border-radius:6px;background:#55d9e9;color:#07111f;font-weight:800;letter-spacing:1px;cursor:pointer}
+button:hover{filter:brightness(1.1)}
+#error{min-height:20px;text-align:center;color:#a64c3e;font-size:12px;margin-top:16px}
+.back{display:block;text-align:center;margin-top:22px;color:#777563;text-decoration:none;font-size:12px}
+.back:hover{color:#52704e}
+.note{text-align:center;color:#777563;font-size:10px;margin-top:28px;letter-spacing:1px}
+</style>
+<link rel="stylesheet" href="/assets/vigil-theme.css">
+</head>
+<body>
+<main class="panel">
+  <div class="brand">VIGIL</div>
+  <div class="sub">AGRICULTURAL INTELLIGENCE</div>
+  <h1>System Access</h1>
+  <p class="desc">Enter your credentials to access the intelligence dashboard.</p>
+  <form id="loginForm">
+    <label for="email">EMAIL ADDRESS</label>
+    <input id="email" type="email" placeholder="Enter your email" required autocomplete="username">
+    <label for="password">PASSWORD</label>
+    <input id="password" type="password" placeholder="Enter your password" required autocomplete="current-password">
+    <button type="submit" id="submit">AUTHENTICATE →</button>
+    <div id="error" role="alert"></div>
+  </form>
+  <a class="back" href="/">← RETURN TO LANDING PAGE</a>
+  <div class="note">VIGIL ACCESS TERMINAL · DEMONSTRATION MODE</div>
+</main>
+<script>
+document.getElementById("loginForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const button = document.getElementById("submit");
+  const error = document.getElementById("error");
+  button.disabled = true;
+  button.textContent = "VERIFYING...";
+  error.textContent = "";
+
+  try {
+    const response = await fetch("/api/v1/demo-login", {
+      method:"POST",
+      headers: {"Content-Type": "application/json"},
+      body:JSON.stringify({
+        email:document.getElementById("email").value,
+        password: document.getElementById("password").value
+      })
+    });
+    const data = await response.json();
+
+    if (!response.ok) throw new Error(data.detail || "Access denied.");
+
+    sessionStorage.setItem("vigil_demo_access", "granted");
+    window.location.href = "/dashboard";
+  } catch (err) {
+    error.textContent = err.message || "Unable to connect.";
+    button.disabled = false;
+    button.textContent = "AUTHENTICATE →";
+  }
+});
+</script>
+</body>
+</html>
