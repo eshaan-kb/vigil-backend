@@ -184,74 +184,108 @@ def is_forward_looking_sentence(sentence):
 
 
 def sentences_from_results(results, indicator, outlook_only=False):
-    terms = [
-        word.lower() for word in re.findall(r"[a-zA-Z]{4,}", indicator)
-    ]
+    """Extract observations only when the sentence directly concerns the indicator."""
+    aliases = {
+        "rice": ["rice", "paddy", "basmati", "non-basmati", "nonbasmati"],
+        "wheat": ["wheat"],
+        "maize": ["maize", "corn"],
+        "groundnut": ["groundnut", "peanut"],
+        "soybean": ["soybean", "soya"],
+        "mustard": ["mustard", "rapeseed"],
+    }
+
+    normalized_indicator = indicator.lower().strip()
+    relevance_terms = aliases.get(
+        normalized_indicator,
+        [normalized_indicator]
+    )
+
+    generic_terms = {
+        "price", "prices", "market", "markets", "index", "latest",
+        "current", "report", "reported", "india", "agriculture",
+        "data", "value", "status", "outlook", "forecast",
+        "production", "trade", "level", "levels"
+    }
+
+    if normalized_indicator not in aliases:
+        words = re.findall(r"[a-zA-Z0-9]+", normalized_indicator)
+        meaningful_words = [
+            word for word in words
+            if word not in generic_terms and len(word) > 1
+        ]
+        if meaningful_words:
+            relevance_terms = meaningful_words
+
+    def matching_terms(sentence):
+        lower = sentence.lower()
+        return [
+            term for term in relevance_terms
+            if re.search(
+                r"(?<![a-z0-9])" + re.escape(term) + r"(?![a-z0-9])",
+                lower
+            )
+        ]
+
     output = []
 
     for result in results:
         title = result.get("title", "") or ""
         content = result.get("content", "") or ""
-        combined = f"{title}. {content}"
 
-        sentences = re.split(r"(?<=[.!?])\s+|\n+", combined)
+        # Do not let a relevant headline make unrelated article sentences qualify.
+        sentences = re.split(r"(?<=[.!?])\\s+|\\n+", content)
 
         for sentence in sentences:
-            sentence = re.sub(r"\s+", " ", sentence).strip()
+            sentence = re.sub(r"\\s+", " ", sentence).strip()
             if len(sentence) < 35:
                 continue
 
+            matched_terms = matching_terms(sentence)
+
+            # Direct sentence-level relevance is mandatory.
+            if not matched_terms:
+                continue
+
+            if outlook_only and not is_forward_looking_sentence(sentence):
+                continue
+
             lower = sentence.lower()
-            relevance = sum(1 for term in terms if term in lower)
-
-            if outlook_only:
-                if not relevance or not is_forward_looking_sentence(sentence):
-                    continue
-
             has_number = bool(re.search(
-                r"\d[\d,.]*(?:\s*(?:%|percent|tonnes?|tons?|kg|"
+                r"\\d[\\d,.]*(?:\\s*(?:%|percent|tonnes?|tons?|kg|"
                 r"quintals?|lakh|crore|million|billion|mm|cm|"
-                r"metres?|meters?|rupees?|rs\.?|₹|usd|dollars?|"
+                r"metres?|meters?|rupees?|rs\\.?|₹|usd|dollars?|"
                 r"barrels?|mw|gw|mcm|tcm))",
                 lower
             ))
 
-            has_development = any(term in lower for term in [
-                "increased", "decreased", "rose", "fell", "declined",
-                "forecast", "expected", "projected", "estimated",
-                "reported", "reached", "recorded", "announced",
-                "shortage", "surplus", "disruption", "affected",
-                "above normal", "below normal", "compared with",
-                "compared to", "percent", "percentage"
-            ])
-
-            if outlook_only or relevance or has_number or has_development:
-                output.append({
-                    "text": sentence[:700],
-                    "title": title,
-                    "url": result.get("url"),
-                    "domain": result.get("domain"),
-                    "published_date": result.get("published_date"),
-                    "score": result.get("score"),
-                    "has_number": has_number,
-                })
+            output.append({
+                "text": sentence[:700],
+                "title": title,
+                "url": result.get("url"),
+                "domain": result.get("domain"),
+                "published_date": result.get("published_date"),
+                "score": result.get("score"),
+                "has_number": has_number,
+            })
 
     output.sort(
-        key=lambda x: (
-            x["has_number"],
-            sum(1 for term in terms if term in x["text"].lower()),
-            x.get("score") or 0,
+        key=lambda item: (
+            item["has_number"],
+            len(matching_terms(item["text"])),
+            item.get("score") or 0,
         ),
         reverse=True,
     )
 
     unique = []
     seen = set()
+
     for item in output:
         key = item["text"].lower()
         if key not in seen:
             seen.add(key)
             unique.append(item)
+
         if len(unique) >= 5:
             break
 
