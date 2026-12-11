@@ -2,8 +2,6 @@ from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
 import re
 
-from backend.intelligence.schemas import SearchRequest
-from backend.intelligence.tavily import search_web
 
 
 IMPACT_CATEGORIES = {
@@ -72,7 +70,7 @@ def parse_publication_date(value):
         return None
 
     try:
-        # Tavily commonly returns ISO-style dates.
+        # Some publishers return ISO-style dates.
         parsed = datetime.fromisoformat(
             str(value).replace("Z", "+00:00")
         )
@@ -311,97 +309,35 @@ def classify_evidence(result, event, category):
 async def analyze_agricultural_impact(event) -> dict:
     from backend.intelligence.rss_search import search_publisher_rss
 
-    countries = ", ".join(event.countries_involved)
-    regions = ", ".join(event.affected_regions) or "Not specified"
-    routes = ", ".join(event.affected_trade_routes) or "Not specified"
-
     all_findings = []
     search_count = 0
     search_errors = []
     seen_urls = set()
     providers_used = []
-    tavily_quota_exhausted = False
 
-    for category, details in IMPACT_CATEGORIES.items():
-        if tavily_quota_exhausted:
-            break
+    try:
+        rss_result = await search_publisher_rss(event)
+        search_count += 1
+        providers_used.append("publisher_rss")
+        search_errors.extend(rss_result.get("errors", []))
 
-        query = (
-            f"{event.conflict_name} {countries} "
-            f"impact on {event.focus_country} agriculture farmers "
-            f"{details['query']} "
-            f"{regions} {routes} "
-            "latest developments trade supply market"
-        )[:400]
+        # Each verified article is evaluated against every impact category.
+        for result in rss_result.get("results", []):
+            url = result.get("url")
+            if not url or url in seen_urls:
+                continue
+            seen_urls.add(url)
 
-        try:
-            search_result = await search_web(
-                SearchRequest(
-                    query=query,
-                    topic="general",
-                    max_results=8,
-                )
-            )
-
-            search_count += 1
-            if "tavily" not in providers_used:
-                providers_used.append("tavily")
-
-            for result in search_result.get("results", []):
-                url = result.get("url")
-
-                if not url or url in seen_urls:
-                    continue
-
-                seen_urls.add(url)
-
+            for category in IMPACT_CATEGORIES:
                 finding = classify_evidence(result, event, category)
                 if finding:
                     all_findings.append(finding)
 
-        except Exception as exc:
-            response = getattr(exc, "response", None)
-            status_code = getattr(response, "status_code", None)
-
-            if status_code == 432:
-                tavily_quota_exhausted = True
-                search_errors.append({
-                    "provider": "tavily",
-                    "error": "HTTP 432: provider quota exhausted; switching to publisher RSS.",
-                })
-                break
-
-            search_errors.append({
-                "provider": "tavily",
-                "category": category,
-                "error": f"{type(exc).__name__}: {str(exc)[:300]}",
-            })
-
-    if tavily_quota_exhausted:
-        try:
-            rss_result = await search_publisher_rss(event)
-            search_count += 1
-            providers_used.append("publisher_rss")
-
-            search_errors.extend(rss_result.get("errors", []))
-
-            # One verified article can be evaluated against every category.
-            for result in rss_result.get("results", []):
-                url = result.get("url")
-                if not url or url in seen_urls:
-                    continue
-                seen_urls.add(url)
-
-                for category in IMPACT_CATEGORIES:
-                    finding = classify_evidence(result, event, category)
-                    if finding:
-                        all_findings.append(finding)
-
-        except Exception as exc:
-            search_errors.append({
-                "provider": "publisher_rss",
-                "error": f"{type(exc).__name__}: {str(exc)[:300]}",
-            })
+    except Exception as exc:
+        search_errors.append({
+            "provider": "publisher_rss",
+            "error": f"{type(exc).__name__}: {str(exc)[:300]}",
+        })
 
     category_summary = {}
 

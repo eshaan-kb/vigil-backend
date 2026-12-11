@@ -1,10 +1,11 @@
-import httpx
-
 from fastapi import APIRouter, HTTPException
 
-from backend.config import settings
 from backend.intelligence.schemas import SearchRequest
-from backend.intelligence.tavily import search_web
+from backend.intelligence.rss_search import (
+    FEEDS,
+    MAX_ARTICLE_AGE_DAYS,
+    search_rss_query,
+)
 
 
 router = APIRouter(
@@ -17,34 +18,24 @@ router = APIRouter(
 async def intelligence_status():
     return {
         "module": "Live Web Intelligence",
-        "provider": "Tavily",
-        "configured": bool(settings.TAVILY_API_KEY),
+        "provider": "Publisher RSS",
+        "configured": True,
+        "feed_count": len(FEEDS),
+        "article_age_limit_days": MAX_ARTICLE_AGE_DAYS,
     }
 
 
 @router.post("/search")
 async def intelligence_search(request: SearchRequest):
     try:
-        return await search_web(request)
-
-    except RuntimeError as exc:
-        raise HTTPException(
-            status_code=503,
-            detail=str(exc),
+        return await search_rss_query(
+            query=request.query,
+            max_results=request.max_results,
+            include_domains=request.include_domains,
+            topic=request.topic,
         )
-
-    except httpx.HTTPStatusError as exc:
+    except Exception as exc:
         raise HTTPException(
             status_code=502,
-            detail=(
-                "Search provider returned HTTP "
-                f"{exc.response.status_code}. "
-                "Check API credentials and usage limits."
-            ),
-        )
-
-    except httpx.RequestError:
-        raise HTTPException(
-            status_code=502,
-            detail="Unable to connect to the search provider.",
+            detail=f"Publisher RSS search failed: {type(exc).__name__}",
         )

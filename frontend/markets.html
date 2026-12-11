@@ -152,6 +152,89 @@ h1{font-size:30px;letter-spacing:-1px;margin:9px 0}
   box-shadow:none;
   flex-shrink:0;
 }
+
+/* WORLD BANK COMMODITY BENCHMARKS */
+.wb-panel{
+ margin:0 0 18px;background:var(--panel);
+ border:1px solid var(--border);border-radius:9px;overflow:hidden
+}
+.wb-head{
+ padding:15px 18px;border-bottom:1px solid var(--border);
+ display:flex;justify-content:space-between;align-items:center;gap:12px
+}
+.wb-title{font-size:11px;font-weight:850;letter-spacing:1.3px}
+.wb-subtitle{font-size:10px;color:var(--muted);margin-top:5px}
+.wb-controls{display:flex;align-items:center;gap:8px}
+.wb-select{
+ max-width:250px;background:#fffdf6;color:var(--text);
+ border:1px solid var(--border);border-radius:5px;padding:9px;font:inherit
+}
+.wb-refresh{
+ background:var(--cyan);color:#fffdf6;border:0;
+ border-radius:5px;padding:10px 13px;font-size:10px;font-weight:800;
+ cursor:pointer
+}
+.wb-refresh:disabled{opacity:.55;cursor:wait}
+.wb-metrics{
+ display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+ gap:10px;padding:14px
+}
+.wb-metric{
+ background:#fffdf6;border:1px solid var(--border);
+ border-radius:7px;padding:13px;min-width:0
+}
+.wb-label{
+ color:var(--muted);font-size:9px;font-weight:800;
+ letter-spacing:1px;text-transform:uppercase
+}
+.wb-value{
+ color:var(--text);font-size:21px;font-weight:850;
+ margin-top:8px;overflow-wrap:anywhere
+}
+.wb-unit{font-size:10px;color:var(--muted);margin-top:4px}
+.wb-chart-wrap{padding:0 14px 14px;position:relative}
+.wb-chart-tooltip{
+ position:absolute;display:none;z-index:5;pointer-events:none;
+ max-width:210px;padding:7px 10px;border:1px solid #cbb98f;
+ border-radius:5px;background:#263629;color:#fffdf6;
+ box-shadow:0 3px 12px rgba(38,54,41,.18);
+ font-size:10px;font-weight:700;line-height:1.5;
+ white-space:nowrap
+}
+.wb-chart-tooltip span{
+ display:block;color:#e4c77f;font-size:9px;font-weight:500
+}
+.wb-chart-head{
+ display:flex;justify-content:space-between;align-items:center;
+ gap:10px;margin:0 0 8px
+}
+.wb-chart-title{font-size:10px;font-weight:850;letter-spacing:1px}
+.wb-chart-period{font-size:9px;color:var(--muted)}
+.wb-chart{
+ width:100%;height:auto;display:block;background:#fffdf6;
+ border:1px solid var(--border);border-radius:7px
+}
+.wb-chart-labels{
+ display:flex;justify-content:space-between;
+ color:var(--muted);font-size:9px;margin-top:6px
+}
+.wb-meta{
+ padding:10px 15px;border-top:1px solid var(--border);
+ color:var(--muted);font-size:9px;line-height:1.6
+}
+.wb-notice{
+ padding:11px 15px;background:#f4eedf;border-top:1px solid var(--border);
+ color:#665a42;font-size:9px;line-height:1.65
+}
+.wb-status{font-size:9px;color:var(--muted);margin-top:5px}
+@media(max-width:650px){
+ .wb-head{align-items:flex-start;flex-direction:column}
+ .wb-controls{width:100%}
+ .wb-select{flex:1;min-width:0;max-width:none}
+ .wb-metrics{grid-template-columns:1fr}
+ .wb-value{font-size:19px}
+}
+
 </style>
 <link rel="stylesheet" href="/assets/vigil-theme.css">
 </head>
@@ -183,6 +266,80 @@ h1{font-size:30px;letter-spacing:-1px;margin:9px 0}
    <div class="bulk-status" id="bulkStatus">All indicators are awaiting research.</div>
   </div>
  </div>
+
+
+ <section class="wb-panel" id="worldBankPanel">
+  <div class="wb-head">
+   <div>
+    <div class="wb-title">WORLD BANK COMMODITY BENCHMARKS</div>
+    <div class="wb-subtitle">Monthly international commodity prices · USD</div>
+    <div class="wb-status" id="wbStatus">Loading benchmark data...</div>
+   </div>
+   <div class="wb-controls">
+    <select class="wb-select" id="wbCommodity" aria-label="Select commodity">
+     <option value="crude_oil">Crude oil — average</option>
+     <option value="brent_crude">Crude oil — Brent</option>
+     <option value="maize">Maize</option>
+     <option value="rice_thai_5_percent">Rice — Thai 5%</option>
+     <option value="rice_vietnamese_5_percent">Rice — Vietnamese 5%</option>
+     <option value="wheat_us_srw">Wheat — US SRW</option>
+     <option value="wheat_us_hrw">Wheat — US HRW</option>
+     <option value="cotton_a_index">Cotton — A Index</option>
+     <option value="urea">Urea</option>
+     <option value="dap">DAP</option>
+     <option value="tsp">TSP</option>
+     <option value="phosphate_rock">Phosphate rock</option>
+     <option value="potassium_chloride">Potassium chloride</option>
+    </select>
+    <button class="wb-refresh" id="wbRefresh" type="button">REFRESH</button>
+   </div>
+  </div>
+
+  <div class="wb-metrics">
+   <div class="wb-metric">
+    <div class="wb-label">Latest monthly price</div>
+    <div class="wb-value" id="wbLatest">—</div>
+    <div class="wb-unit" id="wbLatestPeriod">Reporting period: —</div>
+   </div>
+   <div class="wb-metric">
+    <div class="wb-label">Previous monthly price</div>
+    <div class="wb-value" id="wbPrevious">—</div>
+    <div class="wb-unit" id="wbPreviousPeriod">Reporting period: —</div>
+   </div>
+   <div class="wb-metric">
+    <div class="wb-label">Monthly change</div>
+    <div class="wb-value" id="wbChange">—</div>
+    <div class="wb-unit" id="wbAbsoluteChange">Absolute change: —</div>
+   </div>
+  </div>
+
+  <div class="wb-chart-wrap">
+   <div class="wb-chart-head">
+    <span class="wb-chart-title">24-MONTH PRICE HISTORY</span>
+    <span class="wb-chart-period" id="wbChartPeriod">Monthly observations</span>
+   </div>
+   <svg class="wb-chart" id="wbChart" viewBox="0 0 720 190"
+        role="img" aria-label="Commodity price history chart">
+    <text x="360" y="95" text-anchor="middle"
+          fill="#777563" font-size="13">Waiting for data...</text>
+   </svg>
+   <div class="wb-chart-tooltip" id="wbChartTooltip"
+        role="tooltip"></div>
+   <div class="wb-chart-labels">
+    <span id="wbChartStart">—</span>
+    <span id="wbChartEnd">—</span>
+   </div>
+  </div>
+
+  <div class="wb-meta" id="wbMeta">
+   Source: World Bank Commodity Markets (Pink Sheet).
+  </div>
+  <div class="wb-notice" id="wbNotice">
+   These are global reference benchmarks, not Indian mandi, wholesale or
+   retail prices. Price movements alone do not establish conflict-related
+   disruption or causality.
+  </div>
+ </section>
 
  <div class="workspace">
   <section class="panel">
@@ -556,7 +713,7 @@ async function research(){
   $("researchStatus").textContent="Research completed · "+new Date(data.generated_at).toLocaleString();
  }catch(error){
   $("researchStatus").textContent="Research unavailable:"+error.message;
-  $("currentResults").innerHTML='<div class="empty">Could not retrieve current information. Check API connectivity and Tavily configuration.</div>';
+  $("currentResults").innerHTML='<div class="empty">Could not retrieve current information. Check API connectivity and publisher RSS feed availability.</div>';
   $("forecastResults").innerHTML='<div class="empty">Forecast retrieval failed.</div>';
  }finally{
   button.disabled=false;
@@ -673,6 +830,288 @@ async function stopAllResearch(){
   $("bulkStatus").textContent="Stop request failed:"+error.message;
  }
 }
+
+
+// WORLD BANK COMMODITY BENCHMARKS
+let worldBankData = null;
+
+function wbFormat(value, digits = 2) {
+ if (value === null || value === undefined || !Number.isFinite(Number(value))) {
+  return "—";
+ }
+ return Number(value).toLocaleString("en-US", {
+  minimumFractionDigits: 0,
+  maximumFractionDigits: digits
+ });
+}
+
+function wbRenderChart(history, unit = "USD") {
+ const chart = document.getElementById("wbChart");
+ const tooltip = document.getElementById("wbChartTooltip");
+
+ if (!Array.isArray(history) || history.length === 0) {
+  chart.innerHTML =
+   '<text x="360" y="95" text-anchor="middle" fill="#777563" font-size="13">No historical observations available</text>';
+  tooltip.style.display = "none";
+  document.getElementById("wbChartStart").textContent = "—";
+  document.getElementById("wbChartEnd").textContent = "—";
+  return;
+ }
+
+ const values = history.map(item => Number(item.value));
+ const valid = values.filter(Number.isFinite);
+
+ if (!valid.length) {
+  chart.innerHTML =
+   '<text x="360" y="95" text-anchor="middle" fill="#777563" font-size="13">No valid observations available</text>';
+  tooltip.style.display = "none";
+  return;
+ }
+
+ const min = Math.min(...valid);
+ const max = Math.max(...valid);
+ const range = max - min || 1;
+ const left = 35, right = 685, top = 20, bottom = 155;
+
+ const plotted = history.map((item, index) => {
+  const value = Number(item.value);
+  if (!Number.isFinite(value)) return null;
+
+  const x = left + (index / Math.max(history.length - 1, 1)) * (right - left);
+  const y = bottom - ((value - min) / range) * (bottom - top);
+
+  return {
+   x, y, value,
+   period: item.period || "Unknown period",
+   index
+  };
+ }).filter(Boolean);
+
+ const segments = plotted.slice(1).map((point, index) => {
+  const previous = plotted[index];
+
+  const color = point.value > previous.value
+   ? "#16834a"
+   : point.value < previous.value
+    ? "#d04444"
+    : "#858585";
+
+  return `<line
+   x1="${previous.x.toFixed(1)}" y1="${previous.y.toFixed(1)}"
+   x2="${point.x.toFixed(1)}" y2="${point.y.toFixed(1)}"
+   stroke="${color}" stroke-width="2.2"
+   stroke-linecap="round"/>`;
+ }).join("");
+
+ const markers = plotted.map(p => `
+  <circle
+   cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="1.8"
+   fill="#536b45" stroke="#fffdf6" stroke-width="0.5"/>
+ `).join("");
+
+ chart.innerHTML = `
+  <line x1="${left}" y1="${top}" x2="${right}" y2="${top}"
+        stroke="#e4dcc9" stroke-width="1"/>
+  <line x1="${left}" y1="${(top + bottom) / 2}" x2="${right}"
+        y2="${(top + bottom) / 2}" stroke="#d8c9a8"
+        stroke-width="1" stroke-dasharray="3 5"/>
+  <line x1="${left}" y1="${bottom}" x2="${right}" y2="${bottom}"
+        stroke="#e4dcc9" stroke-width="1"/>
+  ${segments}
+  ${markers}
+  <line id="wbCrosshair" x1="0" y1="${top}" x2="0" y2="${bottom}"
+        stroke="#b18a43" stroke-width="1"
+        stroke-dasharray="3 3" opacity="0"/>
+  <circle id="wbActivePoint" cx="0" cy="0" r="4.2"
+        fill="#b18a43" stroke="#fffdf6" stroke-width="1.5"
+        opacity="0"/>
+  <text x="${left}" y="13" fill="#777563" font-size="10">${wbFormat(max)}</text>
+  <text x="${left}" y="174" fill="#777563" font-size="10">${wbFormat(min)}</text>
+ `;
+
+ const crosshair = document.getElementById("wbCrosshair");
+ const activePoint = document.getElementById("wbActivePoint");
+
+ chart.onpointermove = event => {
+  const rect = chart.getBoundingClientRect();
+  if (!rect.width || !rect.height) return;
+
+  const pointerX = (event.clientX - rect.left) / rect.width * 720;
+
+  let nearest = plotted[0];
+  let nearestDistance = Math.abs(pointerX - nearest.x);
+
+  for (const point of plotted) {
+   const distance = Math.abs(pointerX - point.x);
+   if (distance < nearestDistance) {
+    nearest = point;
+    nearestDistance = distance;
+   }
+  }
+
+  crosshair.setAttribute("x1", nearest.x);
+  crosshair.setAttribute("x2", nearest.x);
+  crosshair.setAttribute("opacity", "0.85");
+
+  activePoint.setAttribute("cx", nearest.x);
+  activePoint.setAttribute("cy", nearest.y);
+  activePoint.setAttribute("opacity", "1");
+
+  tooltip.replaceChildren();
+
+  const periodLine = document.createElement("span");
+  periodLine.textContent = nearest.period;
+
+  const priceLine = document.createElement("div");
+  priceLine.textContent = `${wbFormat(nearest.value)} ${unit}`;
+
+  tooltip.append(periodLine, priceLine);
+  tooltip.style.display = "block";
+
+  const wrap = chart.parentElement;
+  const wrapRect = wrap.getBoundingClientRect();
+
+  const pointX = rect.left - wrapRect.left +
+   (nearest.x / 720) * rect.width;
+  const pointY = rect.top - wrapRect.top +
+   (nearest.y / 190) * rect.height;
+
+  const tooltipWidth = tooltip.offsetWidth;
+  const tooltipHeight = tooltip.offsetHeight;
+
+  let leftPosition = pointX + 12;
+  if (leftPosition + tooltipWidth > wrap.clientWidth - 5) {
+   leftPosition = pointX - tooltipWidth - 12;
+  }
+  leftPosition = Math.max(
+   5, Math.min(leftPosition, wrap.clientWidth - tooltipWidth - 5)
+  );
+
+  let topPosition = pointY - tooltipHeight - 9;
+  if (topPosition < 4) topPosition = pointY + 12;
+  topPosition = Math.max(
+   4, Math.min(topPosition, wrap.clientHeight - tooltipHeight - 4)
+  );
+
+  tooltip.style.left = `${leftPosition}px`;
+  tooltip.style.top = `${topPosition}px`;
+ };
+
+ chart.onpointerleave = () => {
+  crosshair.setAttribute("opacity", "0");
+  activePoint.setAttribute("opacity", "0");
+  tooltip.style.display = "none";
+ };
+
+ document.getElementById("wbChartStart").textContent =
+  history[0].period || "—";
+ document.getElementById("wbChartEnd").textContent =
+  history[history.length - 1].period || "—";
+ document.getElementById("wbChartPeriod").textContent =
+  `${history.length} monthly observations`;
+}
+function wbRenderCommodity() {
+ if (!worldBankData || !worldBankData.commodities) return;
+
+ const key = document.getElementById("wbCommodity").value;
+ const item = worldBankData.commodities[key];
+
+ if (!item) {
+  document.getElementById("wbStatus").textContent =
+   "The selected commodity is not present in the returned dataset.";
+  return;
+ }
+
+ const latest = item.latest || {};
+ const previous = item.previous || {};
+ const unit = item.unit || "USD";
+
+ document.getElementById("wbLatest").textContent =
+  `${wbFormat(latest.value)} ${unit}`;
+ document.getElementById("wbLatestPeriod").textContent =
+  `Reporting period: ${latest.period || "—"}`;
+
+ document.getElementById("wbPrevious").textContent =
+  `${wbFormat(previous.value)} ${unit}`;
+ document.getElementById("wbPreviousPeriod").textContent =
+  `Reporting period: ${previous.period || "—"}`;
+
+ const percentage = Number(item.percentage_change);
+ const absolute = Number(item.absolute_change);
+
+ document.getElementById("wbChange").textContent =
+  Number.isFinite(percentage)
+   ? `${percentage > 0 ? "+" : ""}${wbFormat(percentage)}%`
+   : "—";
+
+ document.getElementById("wbAbsoluteChange").textContent =
+  `Absolute change: ${
+   Number.isFinite(absolute)
+    ? `${absolute > 0 ? "+" : ""}${wbFormat(absolute)} ${unit}`
+    : "—"
+  }`;
+
+ wbRenderChart(item.history || [], unit);
+
+ document.getElementById("wbStatus").textContent =
+  `${item.name || key} · ${latest.period || "Latest available period"}`;
+
+ document.getElementById("wbMeta").textContent =
+  `Source: World Bank Commodity Markets (Pink Sheet). ` +
+  `Series: ${item.name || key}. Unit: ${unit}. ` +
+  `Latest observation: ${latest.period || "not available"}. ` +
+  `Retrieved: ${worldBankData.retrieved_at || "not specified"}.`;
+
+ if (worldBankData.notice) {
+  document.getElementById("wbNotice").textContent =
+   worldBankData.notice;
+ }
+}
+
+async function loadWorldBankBenchmarks() {
+ const button = document.getElementById("wbRefresh");
+ const status = document.getElementById("wbStatus");
+
+ button.disabled = true;
+ status.textContent = "Retrieving World Bank benchmark data...";
+
+ try {
+  const response = await fetch(
+   "/api/v1/indicators/market-benchmarks/world-bank",
+   {headers: {"Accept": "application/json"}}
+  );
+
+  if (!response.ok) {
+   throw new Error(`Server returned HTTP ${response.status}`);
+  }
+
+  const data = await response.json();
+
+  if (!data || !data.commodities ||
+      typeof data.commodities !== "object") {
+   throw new Error("The API returned an unexpected data structure.");
+  }
+
+  worldBankData = data;
+  wbRenderCommodity();
+
+ } catch (error) {
+  status.textContent = `Benchmark data unavailable: ${error.message}`;
+  document.getElementById("wbChart").innerHTML =
+   '<text x="360" y="95" text-anchor="middle" fill="#777563" font-size="13">Unable to load benchmark history</text>';
+ } finally {
+  button.disabled = false;
+ }
+}
+
+document.getElementById("wbCommodity").addEventListener(
+ "change", wbRenderCommodity
+);
+document.getElementById("wbRefresh").addEventListener(
+ "click", loadWorldBankBenchmarks
+);
+loadWorldBankBenchmarks();
+
 
 $("filter").addEventListener("input",renderIndicators);
 $("researchButton").addEventListener("click",research);

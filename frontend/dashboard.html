@@ -1080,15 +1080,7 @@ function renderSummary(data){
   const summary=data.category_summary||{};
   const errors=data.search_errors||[];
   const providers=data.search_providers_used||[];
-  const unresolvedErrors=errors.filter(error=>{
-    const message=String(error.error||"").toLowerCase();
-    return !(
-      error.provider==="tavily" &&
-      message.includes("switching to publisher rss") &&
-      providers.includes("publisher_rss")
-    );
-  });
-
+  const unresolvedErrors=errors;
   const partial=unresolvedErrors.length>0;
   const providerNames=providers.length
     ? providers.map(name=>escapeHTML(String(name).replaceAll("_"," "))).join(", ")

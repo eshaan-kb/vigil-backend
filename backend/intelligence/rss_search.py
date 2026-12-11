@@ -272,3 +272,175 @@ async def search_publisher_rss(event):
         "results": verified,
         "errors": errors,
     }
+
+async def search_indicator_rss(indicator, category):
+    """Search approved publisher RSS feeds and verify full article content."""
+    stopwords = {
+        "the", "and", "for", "from", "with", "latest", "india",
+        "indian", "agriculture", "agricultural", "market", "markets",
+        "status", "data", "report", "reports", "current",
+    }
+
+    terms = [
+        term for term in re.findall(r"[^\W_]{3,}", indicator.lower())
+        if term not in stopwords
+    ]
+
+    if not terms:
+        return {
+            "provider": "publisher_rss",
+            "result_count": 0,
+            "results": [],
+            "outlook_results": [],
+            "errors": [{"error": "No usable indicator search terms."}],
+        }
+
+    outlook_terms = (
+        "forecast", "outlook", "projection", "projected", "expected",
+        "expect", "anticipate", "prospects", "predict", "prediction",
+        "likely to", "is likely", "will rise", "will fall",
+    )
+
+    candidates = []
+    seen = set()
+    errors = []
+    now = datetime.now(timezone.utc)
+    timeout = httpx.Timeout(25.0, connect=10.0)
+
+    async with httpx.AsyncClient(timeout=timeout) as client:
+        for feed_url in FEEDS:
+            try:
+                response = await _get_approved_url(client, feed_url)
+                root = ET.fromstring(response.content)
+                feed_candidates = 0
+
+                for item in root.findall(".//item"):
+                    title = (item.findtext("title") or "").strip()
+                    link = (item.findtext("link") or "").strip()
+                    description = _plain_text(
+                        item.findtext("description") or ""
+                    )
+                    pub_date = item.findtext("pubDate")
+                    published_at = _parse_date(pub_date)
+
+                    if not published_at or not title or not link:
+                        continue
+
+                    age = now - published_at
+                    if age < timedelta(0) or age > timedelta(
+                        days=MAX_ARTICLE_AGE_DAYS
+                    ):
+                        continue
+
+                    if not _valid_publisher_url(link) or link in seen:
+                        continue
+
+                    searchable = f"{title} {description}".lower()
+                    if not any(term in searchable for term in terms):
+                        continue
+
+                    seen.add(link)
+                    candidates.append({
+                        "title": title,
+                        "url": link,
+                        "published_date": pub_date,
+                    })
+                    feed_candidates += 1
+
+                    if feed_candidates >= MAX_ARTICLES_PER_FEED:
+                        break
+
+            except Exception as exc:
+                errors.append({
+                    "feed": urlparse(feed_url).hostname,
+                    "error": f"{type(exc).__name__}: {str(exc)[:250]}",
+                })
+
+        verified = []
+        outlook_results = []
+
+        for candidate in candidates:
+            try:
+                response = await _get_approved_url(
+                    client, candidate["url"]
+                )
+
+                final_url = str(response.url)
+                parsed = urlparse(final_url)
+                domain = (
+                    parsed.hostname or ""
+                ).lower().removeprefix("www.")
+
+                if not is_allowed_domain(domain):
+                    continue
+
+                content = _extract_article_text(response.text)
+                if len(content) < MIN_ARTICLE_LENGTH:
+                    continue
+
+                result = {
+                    "title": candidate["title"],
+                    "url": final_url,
+                    "content": content,
+                    "published_date": candidate["published_date"],
+                    "domain": domain,
+                    "score": None,
+                    **classify_source(domain),
+                }
+                verified.append(result)
+
+                combined = (
+                    f"{candidate['title']} {content}"
+                ).lower()
+                if any(term in combined for term in outlook_terms):
+                    outlook_results.append(result)
+
+            except Exception as exc:
+                errors.append({
+                    "url": candidate["url"],
+                    "error": f"{type(exc).__name__}: {str(exc)[:250]}",
+                })
+
+    return {
+        "provider": "publisher_rss",
+        "result_count": len(verified),
+        "results": verified,
+        "outlook_results": outlook_results,
+        "errors": errors,
+    }
+
+async def search_rss_query(query, max_results=8, include_domains=None, topic="general"):
+    """Search approved publisher RSS feeds and return verified full articles."""
+    data = await search_indicator_rss(query, topic)
+
+    results = data.get("results", [])
+    allowed_domains = {
+        str(domain).strip().lower().removeprefix("www.")
+        for domain in (include_domains or [])
+        if str(domain).strip()
+    }
+
+    if allowed_domains:
+        results = [
+            item for item in results
+            if any(
+                (item.get("domain") or "").lower().removeprefix("www.") == domain
+                or (item.get("domain") or "").lower().removeprefix("www.").endswith("." + domain)
+                for domain in allowed_domains
+            )
+        ]
+
+    results = results[:max_results]
+
+    return {
+        "provider": "publisher_rss",
+        "result_count": len(results),
+        "results": results,
+        "errors": data.get("errors", []),
+        "search_window_days": MAX_ARTICLE_AGE_DAYS,
+        "time_range_note": (
+            "RSS discovery uses the configured feed-age limit; "
+            "the requested custom time range is not applied."
+        ),
+    }
+

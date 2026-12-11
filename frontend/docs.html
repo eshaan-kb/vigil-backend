@@ -282,19 +282,19 @@ footer {
 
  <section id="intelligence">
  <div class="section-head"><div><h2>01 / Intelligence</h2><p>Live web intelligence and provider status.</p></div></div>
- <article class="endpoint" data-search="intelligence status tavily provider">
-  <div class="endpoint-head"><span class="method get">GET</span><div class="endpoint-name"><div class="path">/api/v1/intelligence/status</div><div class="desc">Check whether the intelligence provider is configured.</div></div><span class="arrow">⌄</span></div>
+ <article class="endpoint" data-search="intelligence status rss provider">
+  <div class="endpoint-head"><span class="method get">GET</span><div class="endpoint-name"><div class="path">/api/v1/intelligence/status</div><div class="desc">Check the publisher RSS feed configuration.</div></div><span class="arrow">⌄</span></div>
   <div class="endpoint-body">
    <div class="columns"><div><div class="label">DESCRIPTION</div><p class="description">Returns the module name, provider and configuration state. This checks configuration, not live provider availability.</p><div class="label">EXAMPLE RESPONSE</div><div class="code">{
   "module": "Live Web Intelligence",
-  "provider": "Tavily",
+  "provider": "Publisher RSS",
   "configured": true
 }</div></div><div><div class="label">REQUEST</div><div class="code">GET /api/v1/intelligence/status</div></div></div>
    <div class="try"><div class="try-title">TRY THIS ENDPOINT</div><button class="send" data-method="GET" data-path="/api/v1/intelligence/status">Send Request</button><div class="response"><div class="response-head"><span>RESPONSE</span><span class="status"></span></div><pre></pre></div></div>
   </div>
  </article>
  <article class="endpoint" data-search="intelligence search post query news finance">
-  <div class="endpoint-head"><span class="method post">POST</span><div class="endpoint-name"><div class="path">/api/v1/intelligence/search</div><div class="desc">Search the configured intelligence provider.</div></div><span class="arrow">⌄</span></div>
+  <div class="endpoint-head"><span class="method post">POST</span><div class="endpoint-name"><div class="path">/api/v1/intelligence/search</div><div class="desc">Search approved publisher RSS feeds and verify article content.</div></div><span class="arrow">⌄</span></div>
   <div class="endpoint-body">
    <div class="columns"><div><div class="label">REQUEST BODY</div><div class="code">{
   "query": "India fertilizer supply chain",

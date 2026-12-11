@@ -6,8 +6,8 @@ from uuid import uuid4
 import httpx
 from fastapi import APIRouter, HTTPException, Query, Body
 
-from backend.intelligence.schemas import SearchRequest
-from backend.intelligence.tavily import search_web
+from backend.intelligence.rss_search import search_indicator_rss
+from backend.intelligence.world_bank_markets import get_world_bank_benchmarks
 
 router = APIRouter(
     prefix="/api/v1/indicators",
@@ -160,7 +160,30 @@ def make_query(indicator, category, profile, outlook=False):
     return f"{common} {subject} {category}"
 
 
-def sentences_from_results(results, indicator):
+def is_forward_looking_sentence(sentence):
+    """Return True only for explicit forward-looking claims."""
+    text = sentence.lower()
+
+    patterns = [
+        r"\bforecast(?:s|ed|ing)?\b",
+        r"\bproject(?:ed|ion|ions)\b",
+        r"\bexpected to\b",
+        r"\bexpects? to\b",
+        r"\bpredict(?:ed|s|ion|ions)\b",
+        r"\blikely to\b",
+        r"\bunlikely to\b",
+        r"\bwill (?:rise|fall|increase|decrease|grow|decline|remain|reach|drop|improve|worsen)\b",
+        r"\bmay (?:rise|fall|increase|decrease|grow|decline|remain|reach|drop|improve|worsen)\b",
+        r"\bcould (?:rise|fall|increase|decrease|grow|decline|remain|reach|drop|improve|worsen|undermine|affect|impact)\b",
+        r"\bnext (?:month|quarter|year|season|week)\b",
+        r"\bin the coming (?:months|weeks|years|season)\b",
+        r"\bby 20\d{2}\b",
+    ]
+
+    return any(re.search(pattern, text) for pattern in patterns)
+
+
+def sentences_from_results(results, indicator, outlook_only=False):
     terms = [
         word.lower() for word in re.findall(r"[a-zA-Z]{4,}", indicator)
     ]
@@ -181,6 +204,10 @@ def sentences_from_results(results, indicator):
             lower = sentence.lower()
             relevance = sum(1 for term in terms if term in lower)
 
+            if outlook_only:
+                if not relevance or not is_forward_looking_sentence(sentence):
+                    continue
+
             has_number = bool(re.search(
                 r"\d[\d,.]*(?:\s*(?:%|percent|tonnes?|tons?|kg|"
                 r"quintals?|lakh|crore|million|billion|mm|cm|"
@@ -198,7 +225,7 @@ def sentences_from_results(results, indicator):
                 "compared to", "percent", "percentage"
             ])
 
-            if relevance or has_number or has_development:
+            if outlook_only or relevance or has_number or has_development:
                 output.append({
                     "text": sentence[:700],
                     "title": title,
@@ -209,7 +236,6 @@ def sentences_from_results(results, indicator):
                     "has_number": has_number,
                 })
 
-    # Prefer sentences containing indicator terms and figures.
     output.sort(
         key=lambda x: (
             x["has_number"],
@@ -260,48 +286,32 @@ async def research_indicator(
     category = category.strip()
     profile = indicator_profile(indicator, category)
 
-    current_query = make_query(indicator, category, profile)
-    outlook_query = make_query(indicator, category, profile, outlook=True)
-
     try:
-        current_request = SearchRequest(
-            query=current_query,
-            topic="news",
-            max_results=8,
-        )
-        outlook_request = SearchRequest(
-            query=outlook_query,
-            topic="news",
-            max_results=8,
-        )
-
-        current_data, outlook_data = await asyncio.gather(
-            search_web(current_request),
-            search_web(outlook_request),
-        )
-
-    except RuntimeError as exc:
-        raise HTTPException(status_code=503, detail=str(exc))
-    except httpx.HTTPStatusError as exc:
+        rss_data = await search_indicator_rss(indicator, category)
+    except Exception as exc:
         raise HTTPException(
             status_code=502,
-            detail=f"Search provider returned HTTP {exc.response.status_code}",
-        )
-    except httpx.RequestError:
-        raise HTTPException(
-            status_code=502,
-            detail="Unable to connect to the live research provider.",
+            detail=f"Publisher RSS research failed: {type(exc).__name__}",
         )
 
-    current_results = current_data.get("results", [])
-    outlook_results = outlook_data.get("results", [])
+    current_results = rss_data.get("results", [])
 
     current_observations = sentences_from_results(
         current_results, indicator
     )
     forecast_observations = sentences_from_results(
-        outlook_results, indicator
+        current_results, indicator, outlook_only=True
     )
+
+    forecast_urls = {
+        item.get("url")
+        for item in forecast_observations
+        if item.get("url")
+    }
+    forecast_information = [
+        result for result in current_results
+        if result.get("url") in forecast_urls
+    ]
 
     change_observation = find_change_observation(current_observations)
 
@@ -313,19 +323,22 @@ async def research_indicator(
         "labels": profile,
         "focus_country": "India",
         "status": "research_complete",
+        "research_provider": "publisher_rss",
+        "search_errors": rss_data.get("errors", []),
         "current_information": current_results,
-        "forecast_information": outlook_results,
+        "forecast_information": forecast_information,
         "current_observations": current_observations,
         "forecast_observations": forecast_observations,
         "change_observation": change_observation,
         "current_result_count": len(current_results),
-        "forecast_result_count": len(outlook_results),
+        "forecast_result_count": len(forecast_information),
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "notice": (
             "Information is extracted from the linked articles and reports. "
             "Figures are reported values, not independently verified live "
             "market quotations. Forecasts are shown only when sources "
-            "publish an outlook. No unsupported figures are generated."
+            "publish an explicit forward-looking statement relevant to "
+            "the selected indicator. No unsupported figures are generated."
         ),
     }
 
@@ -457,3 +470,31 @@ async def stop_bulk_indicator_research(job_id: str):
         "status": job["status"],
         "message": "The job will stop after currently running requests finish."
     }
+
+@router.get("/market-benchmarks/world-bank")
+async def get_world_bank_market_benchmarks():
+    """Return global monthly commodity benchmarks from the World Bank."""
+    try:
+        return await get_world_bank_benchmarks()
+
+    except httpx.HTTPStatusError as exc:
+        raise HTTPException(
+            status_code=502,
+            detail=(
+                "World Bank benchmark source returned HTTP "
+                f"{exc.response.status_code}."
+            ),
+        )
+
+    except httpx.RequestError:
+        raise HTTPException(
+            status_code=502,
+            detail="Unable to connect to the World Bank benchmark source.",
+        )
+
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=502,
+            detail=f"Unable to process World Bank benchmark data: {exc}",
+        )
+

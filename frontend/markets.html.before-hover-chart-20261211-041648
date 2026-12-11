@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="icon" type="image/png" sizes="64x64" href="/assets/vigil-favicon.png?v=2">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f4eedf">
+<title>VIGIL | Markets & Indicators</title>
+<style>
+:root{
+ --bg:#f4eedf;--panel:#fffdf6;--panel2:#eee5d2;
+ --border:#d8c9a8;--text:#263629;--muted:#777563;
+ --cyan:#536b45;--green:#536b45;--amber:#a98748;
+ --red:#b94a4a;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+ font-family:Inter,"Segoe UI",Arial,sans-serif;font-size:13px}
+button,input{font:inherit}
+button{cursor:pointer}
+.topbar{height:68px;padding:0 25px;border-bottom:1px solid var(--border);
+ display:flex;align-items:center;justify-content:space-between;
+ background:#f4eedf;position:sticky;top:0;z-index:5}
+.brand{display:flex;align-items:center;gap:12px}
+.brand-icon{height:37px;width:37px;border:1px solid #b18a43;
+ border-radius:9px;display:grid;place-items:center;color:var(--cyan);
+ font-size:20px;font-weight:900}
+.brand-name{font-weight:850;letter-spacing:3px;font-size:17px}
+.brand-sub{font-size:9px;letter-spacing:1.7px;color:var(--muted);margin-top:3px}
+.top-actions{display:flex;gap:9px}
+.top-button{background:transparent;border:1px solid var(--border);
+ border-radius:6px;color:#53634c;padding:9px 13px;font-size:10px;
+ text-decoration:none}
+.top-button:hover{border-color:var(--cyan);color:var(--cyan)}
+.page{max-width:1600px;margin:auto;padding:25px}
+.heading{display:flex;justify-content:space-between;align-items:end;
+ gap:20px;margin-bottom:22px}
+.eyebrow{font-size:10px;letter-spacing:2px;color:var(--cyan);font-weight:800}
+h1{font-size:30px;letter-spacing:-1px;margin:9px 0}
+.intro{color:var(--muted);line-height:1.6;max-width:720px}
+.total{color:var(--cyan);font-size:12px;font-weight:800}
+.workspace{display:grid;grid-template-columns:245px 290px minmax(0,1fr);
+ gap:13px;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--border);
+ border-radius:9px;overflow:hidden}
+.panel-head{padding:14px 16px;border-bottom:1px solid var(--border);
+ display:flex;justify-content:space-between;align-items:center}
+.panel-title{font-size:10px;font-weight:850;letter-spacing:1.4px}
+.panel-note{font-size:9px;color:var(--muted)}
+.category-list{padding:8px;max-height:680px;overflow:auto}
+.category-button{width:100%;display:flex;justify-content:space-between;
+ align-items:center;text-align:left;background:transparent;color:#53634c;
+ border:1px solid transparent;border-radius:6px;padding:10px;
+ font-size:11px;margin-bottom:3px}
+.category-button:hover,.category-button.active{
+ background:#e8eadb;border-color:#b18a43;color:#536b45}
+.category-count{font-size:9px;color:#777563}
+.indicator-tools{padding:10px;border-bottom:1px solid var(--border)}
+.search{width:100%;background:#fffdf6;border:1px solid #d3c4a2;
+ border-radius:6px;padding:10px;color:var(--text);outline:none}
+.search:focus{border-color:var(--cyan)}
+.indicator-list{padding:7px;max-height:630px;overflow:auto}
+.indicator-button{display:block;width:100%;text-align:left;
+ background:transparent;border:1px solid transparent;border-radius:5px;
+ color:#53634c;padding:9px 10px;font-size:11px;margin-bottom:2px}
+.indicator-button:hover,.indicator-button.active{
+ background:#e8eadb;border-color:#b18a43;color:#536b45}
+.detail{min-width:0}
+.detail-intro{padding:19px 20px;border-bottom:1px solid var(--border)}
+.detail-category{font-size:9px;color:var(--cyan);letter-spacing:1.5px;font-weight:800}
+.detail-title{font-size:24px;margin:9px 0}
+.detail-description{color:var(--muted);font-size:11px;line-height:1.6}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:14px}
+.metric{background:#fffdf6;border:1px solid #d8c9a8;border-radius:7px;padding:14px}
+.metric-label{font-size:9px;color:var(--muted);letter-spacing:.8px}
+.metric-value{font-size:13px;font-weight:650;line-height:1.55;margin-top:10px;color:var(--text);overflow-wrap:anywhere}
+.metric-note{font-size:9px;color:#777563;margin-top:6px;line-height:1.5}
+.research-actions{padding:0 14px 14px;display:flex;gap:8px;align-items:center}
+.primary{background:var(--cyan);border:0;border-radius:5px;
+ color:#fffdf6;font-weight:850;font-size:10px;letter-spacing:.7px;
+ padding:11px 15px}
+.primary:disabled{opacity:.55;cursor:wait}
+.status{font-size:10px;color:var(--muted)}
+.results{padding:0 14px 15px}
+.result-section{margin-top:12px;border:1px solid var(--border);
+ border-radius:7px;overflow:hidden}
+.result-head{padding:12px 13px;background:#eee5d2;
+ display:flex;justify-content:space-between;align-items:center}
+.result-head strong{font-size:10px;letter-spacing:1px}
+.result-body{padding:12px}
+.result{padding:12px 0;border-bottom:1px solid #ded2b8}
+.result:first-child{padding-top:0}
+.result:last-child{border:0;padding-bottom:0}
+.result-title{font-size:11px;font-weight:750;line-height:1.5}
+.result-text{font-size:10px;color:#53634c;line-height:1.7;margin-top:7px;
+ white-space:pre-wrap;overflow-wrap:anywhere}
+.result-meta{font-size:9px;color:#777563;margin-top:8px}
+.result a{display:inline-block;color:var(--cyan);font-size:10px;
+ text-decoration:none;margin-top:7px}
+.result a:hover{text-decoration:underline}
+.empty{padding:25px 12px;text-align:center;color:#777563;
+ font-size:11px;line-height:1.7}
+.notice{padding:12px 15px;border-top:1px solid var(--border);
+ color:#777563;font-size:9px;line-height:1.6}
+@media(max-width:1100px){
+ .workspace{grid-template-columns:210px 250px minmax(0,1fr)}
+}
+@media(max-width:850px){
+ .workspace{grid-template-columns:1fr 1fr}
+ .detail{grid-column:1/-1}
+ .category-list,.indicator-list{max-height:300px}
+}
+@media(max-width:560px){
+ .page{padding:13px}
+ .heading{display:block}
+ .workspace{display:flex;flex-direction:column}
+ .workspace>.panel,.detail{width:100%}
+ .category-list,.indicator-list{max-height:220px}
+ .metrics{grid-template-columns:1fr}
+ .topbar{padding:0 12px}
+ .brand-sub{display:none}
+}
+
+.research-all{
+ display:flex;flex-direction:column;align-items:flex-end;gap:9px;
+ min-width:220px
+}
+.research-all .primary{white-space:nowrap}
+.stop-button{
+ border:1px solid #b94a4a;background:transparent;color:#e17b7b;
+ border-radius:7px;padding:8px 15px;font-weight:700;cursor:pointer
+}
+.stop-button:disabled{opacity:.35;cursor:not-allowed}
+.bulk-status{
+ max-width:260px;text-align:right;font-size:11px;
+ color:var(--muted);line-height:1.5
+}
+@media(max-width:700px){
+ .research-all{align-items:stretch;width:100%}
+ .bulk-status{text-align:left;max-width:none}
+}
+
+
+.brand-icon {
+  display:block;
+  width:42px;
+  height:42px;
+  object-fit:contain;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  box-shadow:none;
+  flex-shrink:0;
+}
+
+/* WORLD BANK COMMODITY BENCHMARKS */
+.wb-panel{
+ margin:0 0 18px;background:var(--panel);
+ border:1px solid var(--border);border-radius:9px;overflow:hidden
+}
+.wb-head{
+ padding:15px 18px;border-bottom:1px solid var(--border);
+ display:flex;justify-content:space-between;align-items:center;gap:12px
+}
+.wb-title{font-size:11px;font-weight:850;letter-spacing:1.3px}
+.wb-subtitle{font-size:10px;color:var(--muted);margin-top:5px}
+.wb-controls{display:flex;align-items:center;gap:8px}
+.wb-select{
+ max-width:250px;background:#fffdf6;color:var(--text);
+ border:1px solid var(--border);border-radius:5px;padding:9px;font:inherit
+}
+.wb-refresh{
+ background:var(--cyan);color:#fffdf6;border:0;
+ border-radius:5px;padding:10px 13px;font-size:10px;font-weight:800;
+ cursor:pointer
+}
+.wb-refresh:disabled{opacity:.55;cursor:wait}
+.wb-metrics{
+ display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+ gap:10px;padding:14px
+}
+.wb-metric{
+ background:#fffdf6;border:1px solid var(--border);
+ border-radius:7px;padding:13px;min-width:0
+}
+.wb-label{
+ color:var(--muted);font-size:9px;font-weight:800;
+ letter-spacing:1px;text-transform:uppercase
+}
+.wb-value{
+ color:var(--text);font-size:21px;font-weight:850;
+ margin-top:8px;overflow-wrap:anywhere
+}
+.wb-unit{font-size:10px;color:var(--muted);margin-top:4px}
+.wb-chart-wrap{padding:0 14px 14px}
+.wb-chart-head{
+ display:flex;justify-content:space-between;align-items:center;
+ gap:10px;margin:0 0 8px
+}
+.wb-chart-title{font-size:10px;font-weight:850;letter-spacing:1px}
+.wb-chart-period{font-size:9px;color:var(--muted)}
+.wb-chart{
+ width:100%;height:auto;display:block;background:#fffdf6;
+ border:1px solid var(--border);border-radius:7px
+}
+.wb-chart-labels{
+ display:flex;justify-content:space-between;
+ color:var(--muted);font-size:9px;margin-top:6px
+}
+.wb-meta{
+ padding:10px 15px;border-top:1px solid var(--border);
+ color:var(--muted);font-size:9px;line-height:1.6
+}
+.wb-notice{
+ padding:11px 15px;background:#f4eedf;border-top:1px solid var(--border);
+ color:#665a42;font-size:9px;line-height:1.65
+}
+.wb-status{font-size:9px;color:var(--muted);margin-top:5px}
+@media(max-width:650px){
+ .wb-head{align-items:flex-start;flex-direction:column}
+ .wb-controls{width:100%}
+ .wb-select{flex:1;min-width:0;max-width:none}
+ .wb-metrics{grid-template-columns:1fr}
+ .wb-value{font-size:19px}
+}
+
+</style>
+<link rel="stylesheet" href="/assets/vigil-theme.css">
+</head>
+<body>
+<header class="topbar">
+ <div class="brand">
+  <img class="brand-icon" src="/assets/vigil-favicon.png" alt="VIGIL logo">
+  <div><div class="brand-name">VIGIL</div>
+   <div class="brand-sub">MARKETS & AGRICULTURAL INDICATORS</div></div>
+ </div>
+ <div class="top-actions">
+  <a class="top-button" href="/dashboard">← DASHBOARD</a>
+ </div>
+</header>
+
+<main class="page">
+ <div class="heading">
+  <div>
+   <div class="eyebrow">AGRICULTURAL INTELLIGENCE NETWORK</div>
+   <h1>Markets & Indicators</h1>
+   <div class="intro">Monitor agricultural commodities, farm inputs, weather,
+    water, diseases, trade, policy and global economic developments.
+    Select any indicator to retrieve the latest available information and outlook.</div>
+  </div>
+  <div class="research-all">
+   <div class="total" id="totalCount">150 INDICATORS</div>
+   <button class="primary" id="researchAllButton">RESEARCH ALL INDICATORS</button>
+   <button class="stop-button" id="stopResearchButton" disabled>STOP</button>
+   <div class="bulk-status" id="bulkStatus">All indicators are awaiting research.</div>
+  </div>
+ </div>
+
+
+ <section class="wb-panel" id="worldBankPanel">
+  <div class="wb-head">
+   <div>
+    <div class="wb-title">WORLD BANK COMMODITY BENCHMARKS</div>
+    <div class="wb-subtitle">Monthly international commodity prices · USD</div>
+    <div class="wb-status" id="wbStatus">Loading benchmark data...</div>
+   </div>
+   <div class="wb-controls">
+    <select class="wb-select" id="wbCommodity" aria-label="Select commodity">
+     <option value="crude_oil">Crude oil — average</option>
+     <option value="brent_crude">Crude oil — Brent</option>
+     <option value="maize">Maize</option>
+     <option value="rice_thai_5_percent">Rice — Thai 5%</option>
+     <option value="rice_vietnamese_5_percent">Rice — Vietnamese 5%</option>
+     <option value="wheat_us_srw">Wheat — US SRW</option>
+     <option value="wheat_us_hrw">Wheat — US HRW</option>
+     <option value="cotton_a_index">Cotton — A Index</option>
+     <option value="urea">Urea</option>
+     <option value="dap">DAP</option>
+     <option value="tsp">TSP</option>
+     <option value="phosphate_rock">Phosphate rock</option>
+     <option value="potassium_chloride">Potassium chloride</option>
+    </select>
+    <button class="wb-refresh" id="wbRefresh" type="button">REFRESH</button>
+   </div>
+  </div>
+
+  <div class="wb-metrics">
+   <div class="wb-metric">
+    <div class="wb-label">Latest monthly price</div>
+    <div class="wb-value" id="wbLatest">—</div>
+    <div class="wb-unit" id="wbLatestPeriod">Reporting period: —</div>
+   </div>
+   <div class="wb-metric">
+    <div class="wb-label">Previous monthly price</div>
+    <div class="wb-value" id="wbPrevious">—</div>
+    <div class="wb-unit" id="wbPreviousPeriod">Reporting period: —</div>
+   </div>
+   <div class="wb-metric">
+    <div class="wb-label">Monthly change</div>
+    <div class="wb-value" id="wbChange">—</div>
+    <div class="wb-unit" id="wbAbsoluteChange">Absolute change: —</div>
+   </div>
+  </div>
+
+  <div class="wb-chart-wrap">
+   <div class="wb-chart-head">
+    <span class="wb-chart-title">24-MONTH PRICE HISTORY</span>
+    <span class="wb-chart-period" id="wbChartPeriod">Monthly observations</span>
+   </div>
+   <svg class="wb-chart" id="wbChart" viewBox="0 0 720 190"
+        role="img" aria-label="Commodity price history chart">
+    <text x="360" y="95" text-anchor="middle"
+          fill="#777563" font-size="13">Waiting for data...</text>
+   </svg>
+   <div class="wb-chart-labels">
+    <span id="wbChartStart">—</span>
+    <span id="wbChartEnd">—</span>
+   </div>
+  </div>
+
+  <div class="wb-meta" id="wbMeta">
+   Source: World Bank Commodity Markets (Pink Sheet).
+  </div>
+  <div class="wb-notice" id="wbNotice">
+   These are global reference benchmarks, not Indian mandi, wholesale or
+   retail prices. Price movements alone do not establish conflict-related
+   disruption or causality.
+  </div>
+ </section>
+
+ <div class="workspace">
+  <section class="panel">
+   <div class="panel-head"><span class="panel-title">INDICATOR DOMAINS</span>
+    <span class="panel-note">CATEGORIES</span></div>
+   <div class="category-list" id="categories"></div>
+  </section>
+
+  <section class="panel">
+   <div class="panel-head"><span class="panel-title" id="listTitle">INDICATORS</span>
+    <span class="panel-note" id="listCount"></span></div>
+   <div class="indicator-tools">
+    <input class="search" id="filter" placeholder="Search indicators...">
+   </div>
+   <div class="indicator-list" id="indicators"></div>
+  </section>
+
+  <section class="panel detail">
+   <div class="detail-intro">
+    <div class="detail-category" id="detailCategory">SELECT AN INDICATOR</div>
+    <div class="detail-title" id="detailTitle">Indicator intelligence</div>
+    <div class="detail-description" id="detailDescription">
+     Choose an indicator from the list to retrieve its latest information.
+    </div>
+   </div>
+
+   <div class="metrics">
+    <div class="metric">
+     <div class="metric-label" id="currentLabel">LATEST REPORTED INFORMATION</div>
+     <div class="metric-value" id="currentValue">—</div>
+     <div class="metric-note" id="currentNote">Awaiting source data</div>
+    </div>
+    <div class="metric">
+     <div class="metric-label" id="predictedLabel">FORECAST & OUTLOOK</div>
+     <div class="metric-value" id="predictedValue">—</div>
+     <div class="metric-note" id="predictedNote">Awaiting forecast evidence</div>
+    </div>
+    <div class="metric">
+     <div class="metric-label" id="changeLabel">REPORTED CHANGE</div>
+     <div class="metric-value" id="changeValue">—</div>
+     <div class="metric-note" id="changeNote">Requires comparable numerical data</div>
+    </div>
+   </div>
+
+   <div class="research-actions">
+    <button class="primary" id="researchButton" disabled>RESEARCH INDICATOR →</button>
+    <span class="status" id="researchStatus">Select an indicator</span>
+   </div>
+
+   <div class="results">
+    <div class="result-section">
+     <div class="result-head"><strong>LATEST INFORMATION</strong>
+      <span class="panel-note" id="currentCount">0 SOURCES</span></div>
+     <div class="result-body" id="currentResults">
+      <div class="empty">Select an indicator and run research.</div>
+     </div>
+    </div>
+    <div class="result-section">
+     <div class="result-head"><strong>FORECAST & OUTLOOK</strong>
+      <span class="panel-note" id="forecastCount">0 SOURCES</span></div>
+     <div class="result-body" id="forecastResults">
+      <div class="empty">Forecast and outlook evidence will appear here.</div>
+     </div>
+    </div>
+   </div>
+   <div class="notice" id="notice">
+    Values are only displayed when supported by retrieved sources.
+    Search results may be incomplete. Verify source dates and original reports.
+   </div>
+  </section>
+ </div>
+</main>
+
+<script>
+const groups = {
+ "Crops & cereals": [
+  "Rice","Wheat","Maize","Barley","Sorghum (Jowar)",
+  "Pearl millet (Bajra)","Finger millet (Ragi)"
+ ],
+ "Pulses": [
+  "Tur (Pigeon pea)","Urad","Moong","Chana (Chickpea)","Masoor (Lentils)"
+ ],
+ "Oilseeds & commercial crops": [
+  "Soybean","Groundnut","Mustard","Sunflower","Cotton","Sugarcane",
+  "Jute","Coconut"
+ ],
+ "Fertilizers & crop chemicals": [
+  "Urea","DAP","MOP (Potash)","NPK fertilizers","SSP",
+  "Ammonium sulphate","Ammonia","Phosphoric acid","Sulphur",
+  "Rock phosphate","Potassium chloride","Micronutrients",
+  "Zinc sulphate","Herbicides","Pesticides"
+ ],
+ "Energy": [
+  "Crude oil","Brent crude","WTI crude","Diesel","Petrol",
+  "Natural gas","LNG","LPG","Coal","Electricity prices","Solar energy costs"
+ ],
+ "Weather & climate": [
+  "Monsoon progression","Rainfall","Temperature","Humidity","Soil moisture",
+  "Drought conditions","Flood warnings","Cyclones","Heatwaves","Cold waves",
+  "El Niño","La Niña","Indian Ocean Dipole","ENSO forecasts"
+ ],
+ "Water resources": [
+  "Reservoir water levels","Groundwater levels","River water levels",
+  "Irrigation availability"
+ ],
+ "Crop & livestock diseases": [
+  "Crop diseases","Locust outbreaks","Fall armyworm","Rice blast",
+  "Wheat rust","Cotton bollworm","Sugarcane red rot","Livestock diseases"
+ ],
+ "Production & land": [
+  "Crop production estimates","Crop yield forecasts",
+  "Agricultural land availability","Soil fertility","Soil degradation",
+  "Soil erosion"
+ ],
+ "Farm inputs & costs": [
+  "Seed prices","Seed availability","Tractor prices",
+  "Agricultural machinery prices","Farm labour costs","Agricultural wages",
+  "Diesel transportation costs"
+ ],
+ "Trade & food stocks": [
+  "Fertilizer import volumes","Fertilizer export volumes",
+  "Food import volumes","Food export volumes","Edible oil imports",
+  "Edible oil exports","Wheat stocks","Rice stocks",
+  "Government grain reserves"
+ ],
+ "Government & policy": [
+  "MSP announcements","Fertilizer subsidies","PM-KISAN policy updates",
+  "Agricultural budget allocations","Agricultural taxation",
+  "Food security policies","Export bans","Import restrictions",
+  "International sanctions","Trade agreements"
+ ],
+ "Geopolitics & shipping": [
+  "International conflicts","Political instability","Border tensions",
+  "Shipping disruptions","Strait of Hormuz","Suez Canal","Red Sea",
+  "Strait of Malacca","Black Sea","Global shipping costs",
+  "Port congestion","Container availability"
+ ],
+ "Economy & global markets": [
+  "Rupee exchange rate","US dollar index","Wholesale Price Index (WPI)",
+  "Consumer Price Index (CPI)","Food inflation","Rural inflation",
+  "Agricultural GDP","Global food prices","FAO Food Price Index",
+  "World Bank commodity prices","Global wheat market","Global rice market",
+  "Global maize market","Global soybean market","Global cotton market",
+  "Global sugar market","Global palm oil market","Global fertilizer market",
+  "Global natural gas market","Global crude oil market"
+ ],
+ "Agricultural finance & logistics": [
+  "Agricultural insurance claims","Crop insurance premiums",
+  "Farmer indebtedness","Agricultural credit availability",
+  "Agricultural loan interest rates","Rural employment",
+  "Food processing costs","Cold storage availability","Warehouse capacity",
+  "Agricultural supply-chain disruptions","Food transportation costs",
+  "Railway freight charges","Port export capacity",
+  "Agricultural research developments"
+ ]
+};
+
+const $ = id => document.getElementById(id);
+const names = Object.entries(groups).flatMap(([category,items]) =>
+ items.map(name => ({name,category}))
+);
+
+let activeCategory = Object.keys(groups)[0];
+let activeIndicator = null;
+const researchCache = new Map();
+let bulkResearchRunning = false;
+let stopBulkResearch = false;
+
+function escapeHTML(value){
+ return String(value ?? "").replace(/[&<>"']/g, c => ({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+function renderCategories(){
+ $("categories").innerHTML = Object.entries(groups).map(([name,items]) =>
+  `<button class="category-button ${name===activeCategory?"active":""}"
+   data-category="${escapeHTML(name)}">
+   <span>${escapeHTML(name)}</span>
+   <span class="category-count">${items.length}</span>
+  </button>`
+ ).join("");
+
+ document.querySelectorAll(".category-button").forEach(button=>{
+  button.addEventListener("click",()=>{
+   activeCategory=button.dataset.category;
+   $("filter").value="";
+   renderCategories();
+   renderIndicators();
+  });
+ });
+}
+
+function renderIndicators(){
+ const query=$("filter").value.trim().toLowerCase();
+ const items=groups[activeCategory].filter(name=>name.toLowerCase().includes(query));
+ $("listTitle").textContent=activeCategory.toUpperCase();
+ $("listCount").textContent=items.length+" ITEMS";
+
+ $("indicators").innerHTML=items.map(name=>
+  `<button class="indicator-button ${activeIndicator?.name===name?"active":""}"
+   data-name="${escapeHTML(name)}">${escapeHTML(name)}</button>`
+ ).join("");
+
+ document.querySelectorAll(".indicator-button").forEach(button=>{
+  button.addEventListener("click",()=>{
+   selectIndicator(button.dataset.name);
+  });
+ });
+}
+
+
+function displayResearchData(data){
+ const labels = data.labels || {};
+ const current = (data.current_observations || [])[0];
+ const forecast = (data.forecast_observations || [])[0];
+ const change = data.change_observation;
+
+ renderResults("currentResults",data.current_information);
+ renderResults("forecastResults",data.forecast_information);
+
+ $("currentCount").textContent=(data.current_result_count||0)+" SOURCES";
+ $("forecastCount").textContent=(data.forecast_result_count||0)+" SOURCES";
+
+ $("currentLabel").textContent=(labels.current || "Latest reported information").toUpperCase();
+ $("predictedLabel").textContent=(labels.forecast || "Forecast and outlook").toUpperCase();
+ $("changeLabel").textContent=(labels.change || "Reported change").toUpperCase();
+
+ $("currentValue").textContent=current ? current.text:"No usable figure or finding found";
+ $("currentNote").textContent=current ?
+  (current.domain || "Source")+" · "+(current.published_date || "Date unavailable") :
+  "Check the source articles below.";
+
+ $("predictedValue").textContent=forecast ? forecast.text:"No published forecast found";
+ $("predictedNote").textContent=forecast ?
+  (forecast.domain || "Source")+" · "+(forecast.published_date || "Date unavailable") :
+  "No forecast evidence was returned.";
+
+ $("changeValue").textContent=change ? change.text:"Not stated in retrieved articles";
+ $("changeNote").textContent=change ?
+  (change.domain || "Source")+" · "+(change.published_date || "Date unavailable") :
+  "No comparable percentage change was identified.";
+
+ $("researchStatus").textContent="Research completed · "+
+  new Date(data.generated_at).toLocaleString();
+ $("notice").textContent=data.notice || "Article-derived information. Verify original sources.";
+}
+
+function selectIndicator(name){
+ const category=Object.keys(groups).find(key=>groups[key].includes(name));
+ if(!category)return;
+
+ activeCategory=category;
+ activeIndicator={name,category};
+ renderCategories();
+ renderIndicators();
+
+ $("detailCategory").textContent=category.toUpperCase()+" · INDIA FOCUS";
+ $("detailTitle").textContent=name;
+ $("detailDescription").textContent=
+  "Live research for "+name+". Current information and forecast evidence are retrieved separately from approved sources.";
+ $("researchButton").disabled=false;
+ $("researchStatus").textContent="Ready to research";
+ $("currentValue").textContent="Awaiting research";
+ $("predictedValue").textContent="Awaiting research";
+ $("changeValue").textContent="Not reported";
+ $("currentLabel").textContent="LATEST REPORTED INFORMATION";
+ $("predictedLabel").textContent="FORECAST & OUTLOOK";
+ $("changeLabel").textContent="REPORTED CHANGE";
+ $("currentNote").textContent="Awaiting retrieved evidence";
+ $("predictedNote").textContent="Awaiting forecast evidence";
+ $("changeNote").textContent="Not calculated without comparable figures";
+ $("currentResults").innerHTML='<div class="empty">Run research to retrieve current information.</div>';
+ $("forecastResults").innerHTML='<div class="empty">Run research to retrieve forecast evidence.</div>';
+ $("currentCount").textContent="0 SOURCES";
+ $("forecastCount").textContent="0 SOURCES";
+ $("notice").textContent="Sources and dates will be shown with the retrieved evidence.";
+
+ const cached = researchCache.get(name);
+ if(cached){
+  displayResearchData(cached);
+  $("researchStatus").textContent="Loaded saved research from this session · "+
+   new Date(cached.generated_at).toLocaleString();
+ }
+}
+
+function renderResults(target,results){
+ if(!results || !results.length){
+  $(target).innerHTML='<div class="empty">No matching results were returned. Try again later.</div>';
+  return;
+ }
+
+ $(target).innerHTML=results.map(item=>{
+  const title=escapeHTML(item.title || "Untitled source");
+  const content=escapeHTML(item.content || "No excerpt supplied.");
+  const domain=escapeHTML(item.domain || "Unknown source");
+  const date=escapeHTML(item.published_date || "Publication date unavailable");
+  const url=String(item.url || "");
+  const safeURL=/^https?:\/\//i.test(url) ? url:"";
+  return `<article class="result">
+   <div class="result-title">${title}</div>
+   <div class="result-text">${content}</div>
+   <div class="result-meta">${domain} · ${date}</div>
+   ${safeURL?`<a href="${escapeHTML(safeURL)}" target="_blank" rel="noopener noreferrer">OPEN ORIGINAL SOURCE ↗</a>`:""}
+  </article>`;
+ }).join("");
+}
+
+async function research(){
+ if(!activeIndicator)return;
+ const button=$("researchButton");
+ button.disabled=true;
+ $("researchStatus").textContent="Searching approved sources...";
+ $("currentResults").innerHTML='<div class="empty">Retrieving latest information...</div>';
+ $("forecastResults").innerHTML='<div class="empty">Retrieving forecasts and outlooks...</div>';
+
+ try{
+  const params=new URLSearchParams({
+   indicator:activeIndicator.name,
+   category:activeIndicator.category
+  });
+  const response=await fetch("/api/v1/indicators/research?"+params);
+  const data=await response.json();
+
+  if(!response.ok)throw new Error(data.detail || "Research request failed.");
+
+  researchCache.set(activeIndicator.name,data);
+  renderResults("currentResults",data.current_information);
+  renderResults("forecastResults",data.forecast_information);
+
+  $("currentCount").textContent=(data.current_result_count||0)+" SOURCES";
+  $("forecastCount").textContent=(data.forecast_result_count||0)+" SOURCES";
+
+  // Populate the metric panels from article-derived observations.
+  const labels = data.labels || {};
+  const current = (data.current_observations || [])[0];
+  const forecast = (data.forecast_observations || [])[0];
+  const change = data.change_observation;
+
+  $("currentLabel").textContent =
+    (labels.current || "Latest reported information").toUpperCase();
+  $("predictedLabel").textContent =
+    (labels.forecast || "Forecast and outlook").toUpperCase();
+  $("changeLabel").textContent =
+    (labels.change || "Reported change").toUpperCase();
+
+  $("currentValue").textContent = current ?
+    current.text:"No usable figure or finding found";
+  $("currentNote").textContent = current ?
+    (current.domain || "Source") + " · " +
+    (current.published_date || "Date unavailable") :
+    "Check the source articles below.";
+
+  $("predictedValue").textContent = forecast ?
+    forecast.text:"No published forecast found";
+  $("predictedNote").textContent = forecast ?
+    (forecast.domain || "Source") + " · " +
+    (forecast.published_date || "Date unavailable") :
+    "No forecast evidence was returned.";
+
+  $("changeValue").textContent = change ?
+    change.text:"Not stated in retrieved articles";
+  $("changeNote").textContent = change ?
+    (change.domain || "Source") + " · " +
+    (change.published_date || "Date unavailable") :
+    "No comparable percentage change was identified.";
+
+  $("researchStatus").textContent =
+    "Research completed · " + new Date(data.generated_at).toLocaleString();
+  $("notice").textContent=data.notice;
+  $("researchStatus").textContent="Research completed · "+new Date(data.generated_at).toLocaleString();
+ }catch(error){
+  $("researchStatus").textContent="Research unavailable:"+error.message;
+  $("currentResults").innerHTML='<div class="empty">Could not retrieve current information. Check API connectivity and Tavily configuration.</div>';
+  $("forecastResults").innerHTML='<div class="empty">Forecast retrieval failed.</div>';
+ }finally{
+  button.disabled=false;
+ }
+}
+
+
+
+let activeBulkJobId = localStorage.getItem("vigilIndicatorJobId");
+let bulkMonitorRunning = false;
+
+async function monitorBulkResearch(jobId){
+ if(bulkMonitorRunning)return;
+ bulkMonitorRunning=true;
+
+ const runButton=$("researchAllButton");
+ const stopButton=$("stopResearchButton");
+ const status=$("bulkStatus");
+
+ runButton.disabled=true;
+ stopButton.disabled=false;
+ runButton.textContent="RESEARCHING...";
+
+ try{
+  while(true){
+   const response=await fetch(
+    "/api/v1/indicators/research-all/"+encodeURIComponent(jobId)
+   );
+
+   if(!response.ok){
+    const error=await response.json().catch(()=>({}));
+    throw new Error(error.detail || "Could not retrieve job status.");
+   }
+
+   const job=await response.json();
+
+   for(const [name,result] of Object.entries(job.results || {})){
+    researchCache.set(name,result);
+   }
+
+   if(activeIndicator && researchCache.has(activeIndicator.name)){
+    displayResearchData(researchCache.get(activeIndicator.name));
+   }
+
+   status.textContent=
+    "Background research:"+job.completed+" / "+job.total+
+    " completed · "+job.failed+" failed · "+
+    Object.keys(job.results || {}).length+" results available.";
+
+   if(job.status==="completed" || job.status==="stopped" ||
+      job.status==="failed"){
+    status.textContent=
+     "Research "+job.status+" · "+job.completed+" completed · "+
+     job.failed+" failed · "+Object.keys(job.results || {}).length+
+     " results available.";
+    break;
+   }
+
+   await new Promise(resolve=>setTimeout(resolve,2000));
+  }
+
+ }catch(error){
+  status.textContent="Could not monitor background research:"+error.message;
+ }finally{
+  bulkMonitorRunning=false;
+  runButton.disabled=false;
+  stopButton.disabled=true;
+  runButton.textContent="RESEARCH ALL INDICATORS";
+ }
+}
+
+async function researchAllIndicators(){
+ if(bulkMonitorRunning)return;
+
+ const status=$("bulkStatus");
+ status.textContent="Submitting all indicators to the backend...";
+
+ try{
+  const response=await fetch("/api/v1/indicators/research-all",{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({indicators:names})
+  });
+
+  const data=await response.json();
+
+  if(!response.ok){
+   throw new Error(data.detail || "Could not start background research.");
+  }
+
+  activeBulkJobId=data.job_id;
+  localStorage.setItem("vigilIndicatorJobId",data.job_id);
+
+  monitorBulkResearch(data.job_id);
+
+ }catch(error){
+  status.textContent="Could not start research:"+error.message;
+ }
+}
+
+async function stopAllResearch(){
+ if(!activeBulkJobId)return;
+
+ $("stopResearchButton").disabled=true;
+ $("bulkStatus").textContent="Sending stop request to backend...";
+
+ try{
+  await fetch(
+   "/api/v1/indicators/research-all/"+
+   encodeURIComponent(activeBulkJobId)+"/stop",
+   {method:"POST"}
+  );
+ }catch(error){
+  $("bulkStatus").textContent="Stop request failed:"+error.message;
+ }
+}
+
+
+// WORLD BANK COMMODITY BENCHMARKS
+let worldBankData = null;
+
+function wbFormat(value, digits = 2) {
+ if (value === null || value === undefined || !Number.isFinite(Number(value))) {
+  return "—";
+ }
+ return Number(value).toLocaleString("en-US", {
+  minimumFractionDigits: 0,
+  maximumFractionDigits: digits
+ });
+}
+
+function wbRenderChart(history, unit = "USD") {
+ const chart = document.getElementById("wbChart");
+
+ if (!Array.isArray(history) || history.length === 0) {
+  chart.innerHTML =
+   '<text x="360" y="95" text-anchor="middle" fill="#777563" font-size="13">No historical observations available</text>';
+  document.getElementById("wbChartStart").textContent = "—";
+  document.getElementById("wbChartEnd").textContent = "—";
+  return;
+ }
+
+ const values = history.map(item => Number(item.value));
+ const valid = values.filter(Number.isFinite);
+
+ if (!valid.length) {
+  chart.innerHTML =
+   '<text x="360" y="95" text-anchor="middle" fill="#777563" font-size="13">No valid observations available</text>';
+  return;
+ }
+
+ const min = Math.min(...valid);
+ const max = Math.max(...valid);
+ const range = max - min || 1;
+ const left = 35, right = 685, top = 20, bottom = 155;
+
+ const plotted = history.map((item, index) => {
+  const value = Number(item.value);
+  if (!Number.isFinite(value)) return null;
+
+  const x = left + (index / Math.max(history.length - 1, 1)) * (right - left);
+  const y = bottom - ((value - min) / range) * (bottom - top);
+
+  return {x, y, value, period: item.period || "Unknown period", index};
+ }).filter(Boolean);
+
+ const points = plotted.map(p =>
+  `${p.x.toFixed(1)},${p.y.toFixed(1)}`
+ );
+
+ const last = plotted[plotted.length - 1];
+
+ const markers = plotted.map(p => `
+  <circle class="wb-point-tooltip"
+   cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="5"
+   fill="${p.index === history.length - 1 ? "#b18a43" : "#536b45"}"
+   stroke="#fffdf6" stroke-width="1.5">
+   <title>${p.period}
+Price: ${wbFormat(p.value)} ${unit}
+Observation: ${p.index + 1} of ${history.length}</title>
+  </circle>
+ `).join("");
+
+ chart.innerHTML = `
+  <line x1="${left}" y1="${top}" x2="${right}" y2="${top}"
+        stroke="#d8c9a8" stroke-width="1"/>
+  <line x1="${left}" y1="${(top + bottom) / 2}" x2="${right}"
+        y2="${(top + bottom) / 2}" stroke="#d8c9a8"
+        stroke-width="1" stroke-dasharray="4 4"/>
+  <line x1="${left}" y1="${bottom}" x2="${right}" y2="${bottom}"
+        stroke="#d8c9a8" stroke-width="1"/>
+  <polyline points="${points.join(" ")}" fill="none"
+        stroke="#536b45" stroke-width="3"
+        stroke-linecap="round" stroke-linejoin="round"/>
+  ${markers}
+  <text x="${left}" y="13" fill="#777563" font-size="10">${wbFormat(max)}</text>
+  <text x="${left}" y="174" fill="#777563" font-size="10">${wbFormat(min)}</text>
+ `;
+
+ document.getElementById("wbChartStart").textContent =
+  history[0].period || "—";
+ document.getElementById("wbChartEnd").textContent =
+  history[history.length - 1].period || "—";
+ document.getElementById("wbChartPeriod").textContent =
+  `${history.length} monthly observations`;
+}
+function wbRenderCommodity() {
+ if (!worldBankData || !worldBankData.commodities) return;
+
+ const key = document.getElementById("wbCommodity").value;
+ const item = worldBankData.commodities[key];
+
+ if (!item) {
+  document.getElementById("wbStatus").textContent =
+   "The selected commodity is not present in the returned dataset.";
+  return;
+ }
+
+ const latest = item.latest || {};
+ const previous = item.previous || {};
+ const unit = item.unit || "USD";
+
+ document.getElementById("wbLatest").textContent =
+  `${wbFormat(latest.value)} ${unit}`;
+ document.getElementById("wbLatestPeriod").textContent =
+  `Reporting period: ${latest.period || "—"}`;
+
+ document.getElementById("wbPrevious").textContent =
+  `${wbFormat(previous.value)} ${unit}`;
+ document.getElementById("wbPreviousPeriod").textContent =
+  `Reporting period: ${previous.period || "—"}`;
+
+ const percentage = Number(item.percentage_change);
+ const absolute = Number(item.absolute_change);
+
+ document.getElementById("wbChange").textContent =
+  Number.isFinite(percentage)
+   ? `${percentage > 0 ? "+" : ""}${wbFormat(percentage)}%`
+   : "—";
+
+ document.getElementById("wbAbsoluteChange").textContent =
+  `Absolute change: ${
+   Number.isFinite(absolute)
+    ? `${absolute > 0 ? "+" : ""}${wbFormat(absolute)} ${unit}`
+    : "—"
+  }`;
+
+ wbRenderChart(item.history || [], unit);
+
+ document.getElementById("wbStatus").textContent =
+  `${item.name || key} · ${latest.period || "Latest available period"}`;
+
+ document.getElementById("wbMeta").textContent =
+  `Source: World Bank Commodity Markets (Pink Sheet). ` +
+  `Series: ${item.name || key}. Unit: ${unit}. ` +
+  `Latest observation: ${latest.period || "not available"}. ` +
+  `Retrieved: ${worldBankData.retrieved_at || "not specified"}.`;
+
+ if (worldBankData.notice) {
+  document.getElementById("wbNotice").textContent =
+   worldBankData.notice;
+ }
+}
+
+async function loadWorldBankBenchmarks() {
+ const button = document.getElementById("wbRefresh");
+ const status = document.getElementById("wbStatus");
+
+ button.disabled = true;
+ status.textContent = "Retrieving World Bank benchmark data...";
+
+ try {
+  const response = await fetch(
+   "/api/v1/indicators/market-benchmarks/world-bank",
+   {headers: {"Accept": "application/json"}}
+  );
+
+  if (!response.ok) {
+   throw new Error(`Server returned HTTP ${response.status}`);
+  }
+
+  const data = await response.json();
+
+  if (!data || !data.commodities ||
+      typeof data.commodities !== "object") {
+   throw new Error("The API returned an unexpected data structure.");
+  }
+
+  worldBankData = data;
+  wbRenderCommodity();
+
+ } catch (error) {
+  status.textContent = `Benchmark data unavailable: ${error.message}`;
+  document.getElementById("wbChart").innerHTML =
+   '<text x="360" y="95" text-anchor="middle" fill="#777563" font-size="13">Unable to load benchmark history</text>';
+ } finally {
+  button.disabled = false;
+ }
+}
+
+document.getElementById("wbCommodity").addEventListener(
+ "change", wbRenderCommodity
+);
+document.getElementById("wbRefresh").addEventListener(
+ "click", loadWorldBankBenchmarks
+);
+loadWorldBankBenchmarks();
+
+
+$("filter").addEventListener("input",renderIndicators);
+$("researchButton").addEventListener("click",research);
+$("researchAllButton").addEventListener("click",researchAllIndicators);
+$("stopResearchButton").addEventListener("click",stopAllResearch);
+
+$("totalCount").textContent=names.length+" INDICATORS";
+renderCategories();
+renderIndicators();
+selectIndicator("Rice");
+if(activeBulkJobId)monitorBulkResearch(activeBulkJobId);
+</script>
+
+<script>
+/* VIGIL SESSION-AWARE LOGO */
+(() => {
+  const destination =
+    sessionStorage.getItem("vigil_demo_access") === "granted"
+      ? "/dashboard"
+      : "/";
+
+  const logo =
+    document.querySelector(".brand-lockup") ||
+    document.querySelector(".brand");
+
+  if (!logo) return;
+
+  if (logo.tagName.toLowerCase() === "a") {
+    logo.href = destination;
+    logo.setAttribute("aria-label", "VIGIL home");
+    return;
+  }
+
+  const link = document.createElement("a");
+  link.className = logo.className;
+  link.style.cssText = logo.style.cssText;
+  link.style.textDecoration = "none";
+  link.style.color = "inherit";
+  link.href = destination;
+  link.setAttribute("aria-label", "VIGIL home");
+
+  while (logo.firstChild) {
+    link.appendChild(logo.firstChild);
+  }
+
+  logo.replaceWith(link);
+})();
+</script>
+
+</body>
+</html>

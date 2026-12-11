@@ -1,0 +1,84 @@
+from fastapi import APIRouter, HTTPException
+
+from backend.intelligence.schemas import SearchRequest
+from backend.intelligence.rss_search import (
+    FEEDS,
+    MAX_ARTICLE_AGE_DAYS,
+    search_rss_query,
+)
+
+
+router = APIRouter(
+    prefix="/api/v1/intelligence",
+    tags=["Intelligence"],
+)
+
+
+@router.get("/status")
+async def intelligence_status():
+    return {
+        "module": "Live Web Intelligence",
+        "provider": "Publisher RSS",
+        "configured": True,
+        "feed_count": len(FEEDS),
+        "article_age_limit_days": MAX_ARTICLE_AGE_DAYS,
+    }
+
+
+@router.post("/search")
+async def intelligence_search(request: SearchRequest):
+    try:
+        return await search_rss_query(
+            query=request.query,
+            max_results=request.max_results,
+            include_domains=request.include_domains,
+            topic=request.topic,
+        )
+    except Exception as exc:
+        raise HTTPException(
+            status_code=502,
+            detail=f"Publisher RSS search failed: {type(exc).__name__}",
+        )
+
+
+router = APIRouter(
+    prefix="/api/v1/intelligence",
+    tags=["Intelligence"],
+)
+
+
+@router.get("/status")
+async def intelligence_status():
+    return {
+        "module": "Live Web Intelligence",
+        "provider": "Tavily",
+        "configured": bool(settings.TAVILY_API_KEY),
+    }
+
+
+@router.post("/search")
+async def intelligence_search(request: SearchRequest):
+    try:
+        return await search_web(request)
+
+    except RuntimeError as exc:
+        raise HTTPException(
+            status_code=503,
+            detail=str(exc),
+        )
+
+    except httpx.HTTPStatusError as exc:
+        raise HTTPException(
+            status_code=502,
+            detail=(
+                "Search provider returned HTTP "
+                f"{exc.response.status_code}. "
+                "Check API credentials and usage limits."
+            ),
+        )
+
+    except httpx.RequestError:
+        raise HTTPException(
+            status_code=502,
+            detail="Unable to connect to the search provider.",
+        )
